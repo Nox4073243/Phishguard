@@ -970,6 +970,53 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 .c-pane.flash{animation:rcFlash .22s 3}
 @keyframes rcFlash{50%{box-shadow:0 0 26px rgba(255,56,96,.7);border-color:#ff3860}}
 .c-atk::after{content:'';position:absolute;left:0;right:0;top:-80px;height:80px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(61,255,150,.14) 70%,rgba(61,255,150,.45) 98%,transparent);border-bottom:1px solid rgba(61,255,150,.7);animation:scanY 3.4s linear infinite;z-index:3}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;align-items:start;margin-top:10px}
+.fx-card{border-radius:22px;padding:18px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-b);display:flex;flex-direction:column;gap:12px;position:relative}
+.fx-card[hidden]{display:none}
+.fx-badge{position:absolute;top:14px;left:16px;padding:3px 12px;border-radius:999px;font-size:11px;font-weight:800;color:var(--cyan);border:1px solid rgba(0,229,255,.5);background:rgba(0,229,255,.1)}
+.fx-top{display:flex;align-items:center;gap:10px;padding-left:96px;flex-wrap:wrap}
+.fx-top .i{font-size:26px;width:40px;text-align:center}
+.fx-top h4{margin:0;font-size:16px}
+.fx-top small{color:var(--muted);display:block;margin-top:2px}
+.fx-tag{font-size:11px;padding:2px 9px;border-radius:999px;background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.35);color:var(--amber)}
+.fx-mock{display:flex;justify-content:center}
+.fx-callscreen{height:auto;min-height:280px;padding:26px 16px 20px}
+.fx-act{display:flex;gap:8px;flex-wrap:wrap}
+.fx-act button{flex:1 1 150px;justify-content:center}
+.fx-v{padding:10px 12px;border-radius:12px;font-weight:800;line-height:1.8;animation:fadeUp .4s both}
+.fx-v.bad{background:rgba(255,56,96,.12);border:1px solid rgba(255,56,96,.5);color:#ffd7dd}
+.fx-v.good{background:rgba(0,255,156,.12);border:1px solid rgba(0,255,156,.5);color:#eafff6}
+.fx-aware{border-radius:16px;padding:14px;background:rgba(0,0,0,.22);border:1px solid var(--glass-b);animation:fadeUp .4s both}
+.fx-aware h5{margin:0 0 8px;font-size:13.5px;color:var(--amber)}
+.fx-flags{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.fx-flags li{padding:7px 10px;border-radius:10px;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.3);font-size:13px;line-height:1.8}
+.fx-golden{padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(0,255,156,.14),rgba(0,229,255,.1));border:1px solid rgba(0,255,156,.5);font-size:13.5px;line-height:1.8;font-weight:700;margin-bottom:8px}
+.fx-golden small{display:block;color:var(--neon);font-weight:700;font-size:11.5px;margin-bottom:2px}
+.fx-reason{font-size:12.5px;color:var(--muted);line-height:1.8}
+@media(max-width:760px){.fx-top{padding-left:0}}
+.wa-notice{background:rgba(255,176,32,.14);color:var(--amber);border-top:1px solid rgba(255,176,32,.3);border-bottom:1px solid rgba(255,176,32,.3);font-size:12px;font-weight:700;padding:6px 14px;text-align:center}
+.fx-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:10px}
+.fx-cat-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 18px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-b);cursor:pointer;color:var(--text);font:inherit;transition:.25s;text-align:center}
+.fx-cat-btn:hover{border-color:var(--neon);box-shadow:0 0 30px rgba(0,255,156,.22);transform:translateY(-4px)}
+.fx-cat-ic{font-size:46px}
+.fx-cat-title{font-weight:800;font-size:17px;margin-top:4px}
+.fx-cat-sub{color:var(--muted);font-size:12px}
+.fx-cat-count{margin-top:8px;font-size:12.5px;color:var(--cyan);font-weight:700}
+.fx-call-ended{padding:40px 16px;text-align:center;color:var(--muted);font-weight:700;background:rgba(0,0,0,.25);border-radius:18px;width:370px;max-width:100%}
+#fxAct[hidden]{display:none}
+.fx-stage-card{border-radius:22px;padding:22px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-b);display:flex;flex-direction:column;gap:16px;align-items:center}
+.fx-stage-ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.fx-flags-zone{width:100%;max-width:620px;animation:fadeUp .4s both}
+.fx-flags-zone h5{color:var(--amber);font-size:13.5px;margin:0 0 10px;text-align:center}
+.fx-flags-grid{display:flex;flex-direction:column;gap:8px}
+.fx-flag-chip{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(255,176,32,.06);border:1px dashed rgba(255,176,32,.4);color:var(--text);font:inherit;font-size:13.5px;line-height:1.7;text-align:right;cursor:pointer;transition:.2s;width:100%}
+.fx-flag-chip:hover{border-color:var(--amber)}
+.fx-flag-chip .q{width:26px;height:26px;border-radius:50%;background:rgba(255,176,32,.22);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;color:var(--amber)}
+.fx-flag-chip.found{background:rgba(255,176,32,.12);border-style:solid;cursor:default}
+.fx-flag-chip.found .q{display:none}
+.fx-decision{width:100%;max-width:620px;text-align:center;animation:fadeUp .4s both}
+.fx-decision .fx-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fx-stage-card .fx-aware{width:100%;max-width:640px;animation:fadeUp .4s both}
 .rc-rank{position:absolute;top:14px;left:16px;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .rc-main{position:relative}
 .c-in{display:flex;gap:8px;align-items:center;direction:ltr;margin-top:4px}
@@ -1133,6 +1180,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
       <ol><li>افصل الجهاز عن الإنترنت (Wi-Fi والكابل).</li><li>افحصه بمضاد فيروسات محدّث.</li><li>غيّر كلمات المرور من جهاز آخر نظيف وفعّل المصادقة الثنائية (MFA).</li><li>أبلغ قسم الأمن أو المختص، وإن لزم أعد تثبيت النظام.</li></ol></div>
   </section>
 
+  <section id="view-fin" class="view"></section>
   <section id="view-cases" class="view"></section>
 
   <section id="view-hack" class="view">
@@ -1787,6 +1835,9 @@ function renderDashboard(){
   html += `<div class="sc-card"><span class="badge demo">${S.hackSeen?'✔ تمت المشاهدة':'عرض تفاعلي'}</span><div class="ic">🕵️</div><div class="lvl">LEVEL 05 · HACKER VIEW</div>
       <h3>كيف يخترقونك؟</h3><p>شاهد بشاشتين ما يفعله المهاجم وما يراه الضحية في 4 سيناريوهات (تصيّد · فلاشة · ثغرة · ملف)، بوضع يدوي أو تلقائي (+20 XP).</p><div class="var">🎬 يدوي / تلقائي</div>
       <button class="btn btn-amber" onclick="openHack()">▶ شاهد العرض</button></div>`;
+  html += `<div class="sc-card"><span class="badge ${fxAllDone()?'safe':'todo'}">${fxDoneCount()} / ${FX.length}</span><div class="ic">💳</div><div class="lvl">LEVEL 06 · FINANCIAL SCAMS</div>
+      <h3>الاستغلال المالي</h3><p>عشرة سيناريوهات واقعية خطوة بخطوة: واتساب، بريد إلكتروني، ومكالمات هاتفية. اكتشف علامات الخطر بنفسك ثم قرّر ماذا ستفعل.</p><div class="var">📱📧📞 3 أنواع هجوم</div>
+      <button class="btn btn-neon" onclick="openFin()">▶ ابدأ القسم</button></div>`;
   $('#cards').innerHTML = html;
 
   $('#achv').innerHTML = BADGES.map(b=>`<div class="badge-card ${S.badges.includes(b.id)?'on':''}" title="${b.d}"><div class="e">${b.ic}</div><b>${b.n}</b><small>${b.d}</small></div>`).join('');
@@ -1868,7 +1919,7 @@ function showView(id){
   $('#tabHack').classList.toggle('active', id==='hack');
   $('#tabDevice').classList.toggle('active', id==='device');
   $('#tabCases').classList.toggle('active', id==='cases');
-  $('#tabDash').classList.toggle('active', id!=='hack' && id!=='device' && id!=='cases');
+  $('#tabDash').classList.toggle('active', id!=='hack' && id!=='device' && id!=='cases' && id!=='fin');
   if(id!=='cases' && typeof closeAttack==='function'){ closeAttack(true); if(typeof closeStory==='function') closeStory(); }
   if(id!=='hack'){ stopHack(); hackCtx = null; }
   window.scrollTo({top:0,behavior:'smooth'});
@@ -3849,7 +3900,7 @@ const RC_MAIN_RAW = [
    src:[['The Block: كيف اخترق المهاجمون Binance','https://www.theblock.co/news/business/2026-10-30-binance-hack-largest-crypto-hack-north-korea-432225'],['BleepingComputer: الحاسوب المخترق','https://www.bleepingcomputer.com/news/security/binance-links-63-billion-crypto-theft-to-compromised-devops-laptop/'],['CSO Online: تفاصيل ما قالته Binance','https://www.csoonline.com/article/4243225/a-compromised-devops-laptop-caused-the-6-3b-binance-breach.html'],['The Record: نسب FBI للهجوم','https://therecord.media/fbi-blames-tradertraitor-for-binance-hack'],['FBI: تنبيه رسمي عن هجوم Binance','https://www.fbi.gov/investigate/cyber/alerts/2026/north-korea-responsible-for-6-billion-binance-attack']],
    atk:RC_ATK.binance }
 ];
-const RC_MAIN = ['notpetya','bangladesh','binance','sony','php'].map(id=>RC_MAIN_RAW.find(c=>c.id===id));
+const RC_MAIN = ['binance','php','notpetya','bangladesh','sony'].map(id=>RC_MAIN_RAW.find(c=>c.id===id));
 
 const RC_CATS = {ransom:'فدية', supply:'سلسلة توريد', breach:'تسريب بيانات', vuln:'ثغرات', crypto:'عملات رقمية', social:'هندسة اجتماعية', nation:'دول'};
 const RC_MORE = [
@@ -3880,7 +3931,7 @@ function rcQuizHtml(c){
 }
 function rcMainHtml(c,i){
   return `<article class="rc-main" id="rc-${c.id}" style="--acc:${c.acc}">
-    <span class="rc-rank">#${i+1} من ${RC_MAIN.length} · حسب الخطورة</span>
+    <span class="rc-rank">#${i+1} من ${RC_MAIN.length} · من الأحدث للأقدم</span>
     <header class="rc-head"><span class="rc-ico">${c.ico}</span><div><h3>${c.title}</h3><small>${c.meta}</small></div></header>
     <div class="rc-stats">${c.stats.map(x=>`<div class="rc-st"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
     <div class="rc-cols">
@@ -3915,7 +3966,7 @@ function renderCases(){
   const n = RC_MAIN.filter(c=>rcDone[c.id]).length;
   $('#view-cases').innerHTML = `
    <div class="rc-hero"><h2><span class="ic">📰</span> <span class="gt">قصص من الواقع — Real Cases</span></h2>
-     <p>اختراقات حقيقية وثّقتها مصادر موثوقة. القصص الخمس الرئيسية مرتّبة من الأخطر: لكل واحدة ملخّص وبطاقة خسائر، وزر «اقرأ القصة الكاملة» يفتح السرد الوثائقي المفصّل مع ملف القضية والشريط الزمني والسؤال التفاعلي، وزر لعرض الهجوم من شاشتين، ثم ${RC_MORE.length} قصة أخرى في بطاقات صغيرة بروابط مصادرها.</p>
+     <p>اختراقات حقيقية وثّقتها مصادر موثوقة. القصص الخمس الرئيسية مرتّبة من الأحدث إلى الأقدم زمنياً: لكل واحدة ملخّص وبطاقة خسائر، وزر «اقرأ القصة الكاملة» يفتح السرد الوثائقي المفصّل مع ملف القضية والشريط الزمني والسؤال التفاعلي، وزر لعرض الهجوم من شاشتين، ثم ${RC_MORE.length} قصة أخرى في بطاقات صغيرة بروابط مصادرها.</p>
      <div class="rc-nav">${RC_MAIN.map(c=>`<a onclick="document.getElementById('rc-${c.id}').scrollIntoView({behavior:'smooth'})">${c.ico} ${c.title.split('(')[0].trim()}</a>`).join('')}<a onclick="document.getElementById('rcMore').scrollIntoView({behavior:'smooth'})">📚 ${RC_MORE.length} قصة أخرى</a></div>
      <div class="rc-prog" id="rcProg">🎯 الأسئلة المحلولة: ${n} / ${RC_MAIN.length}</div></div>
    ${RC_MAIN.map(rcMainHtml).join('')}
@@ -3948,6 +3999,302 @@ function openCases(){
   clearTimers(); stopHack(); cur = null; closeOverlay();
   $('#modal').classList.remove('show');
   renderCases(); showView('cases');
+}
+
+
+/* ======================= الاستغلال المالي — Financial Scams ======================= */
+const FX = [
+ {id:1, type:'wa', tag:'انتحال بنك', title:'تم إيقاف بطاقتك، حدّث بياناتك الآن',
+  wa:{name:'بنك الثقة المالي', av:'🏦', num:'+966 55 123 4567',
+      msgs:['عزيزنا العميل، تم إيقاف بطاقتكم البنكية مؤقتاً بسبب نشاط غير معتاد ⚠️'],
+      link:'thiqa-bank-update.net/verify', linkMsg:'لتفادي الإغلاق النهائي خلال 24 ساعة، يرجى تحديث بياناتكم فوراً عبر الرابط:'},
+  flags:['رقم جوال شخصي غير رسمي، لا معرّف بنكي معتمد','أسلوب تهديد واستعجال بمهلة 24 ساعة فقط','رابط بدومين غريب لا يطابق موقع البنك الرسمي'],
+  golden:'لا تُحدّث بياناتك البنكية من أي رابط يصلك برسالة. افتح تطبيق بنكك مباشرة أو اتصل بالرقم المطبوع على بطاقتك.',
+  reason:'هذا من أكثر أنماط التصيد عبر واتساب شيوعاً لأنه يستغل الخوف الفوري من خسارة الوصول لحسابك البنكي.'},
+ {id:2, type:'wa', tag:'فوز وهمي', title:'أنت الفائز بجائزة، ادفع رسوم الشحن',
+  wa:{name:'مسابقة التسوق الذهبية', av:'🎁', num:'+966 59 876 5432',
+      msgs:['🎉 مبروك! رقمك هو الفائز بجائزة هذا الأسبوع (جوال حديث)'],
+      link:'golden-promo-claim.shop/win', linkMsg:'لاستلام جائزتك، ادفع رسوم الشحن الرمزية (49 ريال) عبر الرابط:'},
+  flags:['لم تشارك في أي مسابقة فعلية من قبل','طلب دفع رسوم مقابل «جائزة مجانية»','رقم جوال شخصي لا يمثّل أي جهة راعية حقيقية'],
+  golden:'الجوائز الحقيقية لا تطلب منك دفع أي مبلغ لاستلامها مهما كان بسيطاً. تجاهل الرسالة وأبلغ عنها.',
+  reason:'فخ «الفوز الوهمي» منتشر لأنه يستغل الفرحة والاندفاع قبل أن تفكّر بمنطقية.'},
+ {id:3, type:'wa', tag:'انتحال شركة شحن', title:'طرد معلّق، ادفع رسوم إعادة الجدولة',
+  wa:{name:'شركة النقل السريع', av:'📦', num:'+966 54 222 1100',
+      msgs:['لديك طرد معلّق بانتظار التسليم 📦'],
+      link:'fast-redeliver.top/pay', linkMsg:'تعذّر التوصيل بسبب جدولة خاطئة؛ ادفع رسوم إعادة الجدولة (15 ريال) عبر:'},
+  flags:['رسوم صغيرة «بسيطة» تُستخدم كطُعم لسرقة بيانات البطاقة','لا يوجد رقم تتبّع حقيقي مرفق للطرد','رقم جوال شخصي بدل القناة الرسمية لشركة الشحن'],
+  golden:'تتبّع شحناتك دائماً من تطبيق المتجر أو شركة الشحن الرسمية مباشرة، لا من رابط في رسالة.',
+  reason:'المبلغ الزهيد يجعلك تتسرّع في الدفع لأنه يبدو غير مهم، وهذا بالضبط ما يراهن عليه المحتال.'},
+ {id:10, type:'wa', tag:'انتحال وظيفة', title:'فرصة عمل براتب عالٍ، ادفع رسوم التسجيل',
+  wa:{name:'شركة الأفق للتوظيف', av:'💼', num:'+966 50 333 9988',
+      msgs:['فرصة عمل عن بُعد براتب يبدأ من 9000 ريال شهرياً 💼'],
+      link:'ufuq-jobs-register.net', linkMsg:'للحجز وتأكيد مقعدك، ادفع رسوم تسجيل غير مستردة (99 ريال) عبر:'},
+  flags:['الوظائف الفعلية لا تطلب منك دفع مال لتحصل عليها','راتب مبالغ فيه مقابل مجهود غير محدد الملامح','العرض كله عبر واتساب دون مقابلة أو عقد رسمي'],
+  golden:'أي وظيفة تطلب منك دفع مال لتُقبل فيها هي احتيال. توقف فوراً وتحقق من الجهة عبر قنواتها الرسمية.',
+  reason:'استغلال الحاجة إلى عمل من أقدم أساليب الاحتيال، وينتشر عبر واتساب لأنه سريع ومباشر.'},
+
+ {id:4, type:'mail', tag:'انتحال IT', title:'تحديث أمني إجباري، سجّل دخولك',
+  mail:{name:'فريق أمن المعلومات', addr:'it-security@corp-support-desk.com', ini:'IT', col:'#1a73e8',
+        subj:'⚠️ إجراء إجباري: تحديث كلمة المرور خلال 24 ساعة', greet:'عزيزي الموظف،',
+        paras:['رصد نظامنا محاولة دخول غير معتادة إلى حسابك من جهاز غير معروف.','للحفاظ على أمان حسابك، يرجى تسجيل الدخول فوراً وتأكيد هويتك قبل انتهاء المهلة.'],
+        btn:'تسجيل الدخول الآن'},
+  flags:['عنوان المرسل من دومين خارجي لا يطابق نطاق الشركة الرسمي','لهجة تهديد وإجبار («إجراء إجباري»، «خلال 24 ساعة»)','زر «تسجيل الدخول» يقود غالباً لصفحة مزوّرة لا لبوابة الشركة الحقيقية'],
+  golden:'لا تُدخل كلمة مرورك أبداً عبر رابط في بريد. اذهب إلى بوابة تسجيل الدخول الرسمية مباشرة من المتصفح.',
+  reason:'انتحال قسم تقنية المعلومات من أكثر أساليب التصيد نجاحاً داخل الشركات، لأن الموظف يخشى تعليق حسابه.'},
+ {id:5, type:'mail', tag:'انتحال مورّد', title:'فاتورة غير مدفوعة، غرامة تأخير',
+  mail:{name:'شركة التوريدات المتحدة', addr:'billing@united-supply-invoices.net', ini:'US', col:'#d93025',
+        subj:'فاتورة متأخرة رقم INV-88213 — غرامة تأخير مستحقة', greet:'السادة/ قسم المالية المحترمون،',
+        paras:['نحيطكم علماً بوجود فاتورة غير مسددة منذ 30 يوماً بقيمة 4,250 ريال.','تُضاف غرامة تأخير يومية ما لم تُسدد الفاتورة المرفقة خلال 48 ساعة عبر الرابط أدناه.'],
+        btn:'عرض الفاتورة والدفع'},
+  flags:['لا يوجد سجل تعاقد سابق مع هذا «المورّد» لدى قسم المشتريات','تهديد بغرامة يومية متصاعدة لدفعك للتسرّع','رابط دفع خارجي بدل نظام الفوترة المعتمد للشركة'],
+  golden:'راجع أي فاتورة مع قسم المشتريات والمحاسبة الداخلي أولاً، ولا تدفع عبر رابط بريد مباشرة أبداً.',
+  reason:'يستهدف هذا النمط أقسام المالية تحديداً لأنها معتادة على التعامل مع فواتير فعلية، فلا تشك بسهولة.'},
+ {id:6, type:'mail', tag:'انتحال موارد بشرية', title:'كشف الرواتب مرفق، افتح الملف',
+  mail:{name:'إدارة الموارد البشرية', addr:'hr-payroll@company-intranet-secure.org', ini:'HR', col:'#188038',
+        subj:'كشف الرواتب لهذا الشهر مرفق — سري وخاص', greet:'عزيزي الموظف،',
+        paras:['مرفق كشف رواتبك المحدّث لهذا الشهر متضمناً الزيادة السنوية.','يرجى فتح الملف المرفق وتأكيد استلامك عبر الزر أدناه خلال اليوم.'],
+        btn:'فتح الكشف وتأكيد الاستلام'},
+  flags:['«كشف راتب سري» لا تُرسله الموارد البشرية عبر بريد بهذا الشكل عادة','فضول «الزيادة السنوية» يدفعك للضغط دون تفكير','زر التأكيد يقود لصفحة تسجيل دخول مزوّرة بدل فتح ملف فعلي'],
+  golden:'كشوف الرواتب تُعرض عادة عبر نظام الموارد البشرية الداخلي الرسمي فقط، لا عبر رابط بريد خارجي.',
+  reason:'الفضول حول الراتب والزيادة يجعل هذا من أكثر عناوين التصيد الداخلي فعالية.'},
+
+ {id:7, type:'call', tag:'انتحال بنك', title:'أنا من البنك، أعطني رمز OTP',
+  call:{name:'الأمن المصرفي', num:'+966 11 405 7788', ico:'🏦',
+        lines:['معك المختص الأمني في البنك، رصدنا عملية شراء مشبوهة بقيمة 3,200 ريال على بطاقتك الآن.','لإيقاف العملية فوراً، أحتاج رمز التحقق الذي وصلك قبل قليل عبر رسالة نصية.','الوقت ضيق جداً، العملية ستُخصم خلال دقائق إن لم نوقفها الآن.']},
+  flags:['لا بنك حقيقي يطلب رمز التحقق (OTP) عبر الهاتف تحت أي ظرف','ضغط نفسي بوقت ضيق لمنعك من التفكير أو الاتصال بالبنك مباشرة','هوية المتصل (الاسم والرقم الظاهر) قابلة للتزوير بسهولة'],
+  golden:'رمز التحقق سرّي حتى عن موظفي البنك أنفسهم. أغلق الخط فوراً واتصل برقم البنك الرسمي المطبوع على بطاقتك.',
+  reason:'الاحتيال عبر OTP من أكثر الأنماط ضرراً مالياً لأن الرمز وحده قد يكفي لإتمام عملية سحب أو تحويل فعلية.'},
+ {id:8, type:'call', tag:'انتحال دعم فني', title:'أنا من الدعم الفني، جهازك مصاب بفيروس',
+  call:{name:'الدعم الفني', num:'+966 920 00 1122', ico:'💻',
+        lines:['معك مختص الدعم الفني، رصد نظامنا أن جهازك مصاب بفيروس خطير يسرّب بياناتك الآن.','لحل المشكلة فوراً، أحتاج منك تثبيت برنامج دعم عن بُعد ودفع رسوم فحص وإصلاح 180 ريال.','إن لم نُصلحه الآن، قد تفقد كل ملفاتك وبياناتك البنكية المحفوظة على الجهاز.']},
+  flags:['شركات الدعم الفني الحقيقية لا تتصل بك مبادرةً لإبلاغك بفيروس','طلب تثبيت برنامج تحكّم عن بُعد يمنح المحتال وصولاً كاملاً لجهازك','ربط وهمي بين «إصلاح الفيروس» ودفع مبلغ مالي فوري'],
+  golden:'أغلق الخط ولا تُثبّت أي برنامج تحكّم عن بُعد بناءً على مكالمة غير متوقعة. افحص جهازك ببرنامج حماية موثوق بنفسك.',
+  reason:'يستغل هذا النمط قلة الخبرة التقنية ليحوّل «مشكلة وهمية» إلى دفع فعلي ووصول كامل إلى الجهاز.'},
+ {id:9, type:'call', tag:'انتحال جهة أمنية', title:'أنا من الشرطة، تورطت في قضية مالية',
+  call:{name:'جهة أمنية', num:'+966 19 900 2233', ico:'👮',
+        lines:['معك ضابط من الجهة الأمنية، اسمك مرتبط بقضية تحويلات مالية مشبوهة فُتحت اليوم.','لتفادي إجراء فوري بحقك، عليك تحويل مبلغ «تأمين مؤقت» للتحقق من براءتك خلال ساعة واحدة.','لا تُخبر أي شخص بهذه المكالمة لأن القضية سرّية وتحت التحقيق الآن.']},
+  flags:['الجهات الأمنية الحقيقية لا تطلب تحويل أموال هاتفياً تحت أي مسمى','طلب «السرّية» وعدم إخبار أحد أسلوب عزل كلاسيكي لمنع التحقق من الأمر','تهديد بإجراء فوري لدفعك للتحويل قبل التفكير أو الاستشارة'],
+  golden:'أغلق الخط فوراً. لا تُحوّل أي مبلغ، واتصل بأحد أفراد أسرتك أو بالجهة الرسمية عبر رقمها المعلن للتأكد بنفسك.',
+  reason:'انتحال صفة جهة أمنية من أخطر أنماط الاحتيال لأنه يستغل الخوف من العواقب القانونية ليمنعك من التحقق أو طلب المساعدة.'}
+];
+const FX_LBL = {
+ wa:{risky:'📎 اضغط الرابط', safe:'🚫 احظر وأبلغ'},
+ mail:{risky:'🔑 سجّل الدخول عبر الزر', safe:'🚩 أبلغ ولا تضغط'},
+ call:{risky:'💳 نفّذ المطلوب', safe:'📵 إغلاق المكالمة'}
+};
+const FX_CATS = {wa:'📱 رسائل واتساب', mail:'📧 بريد إلكتروني', call:'📞 مكالمة هاتفية'};
+const FX_SUB = {wa:'Smishing', mail:'Phishing', call:'Vishing'};
+const FX_CAT_DESC = {
+ wa:'رسائل واتساب/SMS ينتحل فيها المحتالون صفة بنوك أو شركات شحن أو جهات توظيف لخداعك عبر رابط أو طلب دفع رسوم.',
+ mail:'رسائل بريد إلكتروني بمظهر احترافي تنتحل صفة جهات داخلية أو موردين لسرقة بياناتك أو كلمات مرورك.',
+ call:'مكالمات هاتفية مباشرة ينتحل فيها المحتال صفة جهة بنكية أو أمنية أو دعم فني لانتزاع معلومات حساسة منك صوتياً.'
+};
+let fxView_ = 'select', fxIdx_ = 0, fxStage_ = 'play', fxStepN_ = 0, fxFoundFlags_ = new Set(), fxTimer_ = null, fxStepsCache_ = [], fxDone = {};
+try{ fxDone = JSON.parse(localStorage.getItem('pg_fx')||'{}') || {}; }catch(e){ fxDone = {}; }
+const fxSave = ()=>{ try{ localStorage.setItem('pg_fx', JSON.stringify(fxDone)); }catch(e){} };
+function fxDoneCount(){ return FX.filter(it=>fxDone[it.id]).length; }
+function fxAllDone(){ return fxDoneCount()===FX.length; }
+const FX_ICON = {wa:'📱', mail:'📧', call:'📞'};
+function fxShellHtml(it){
+  if(it.type==='wa'){
+    const w = it.wa;
+    return `<div class="fx-mock"><div class="phone"><div class="wa-head"><div class="av">${w.av}</div>
+        <div><div class="nm">${w.name}</div><small>غير محفوظ · <span class="ltr">${w.num}</span></small></div></div>
+      <div class="wa-notice">⚠ هذا الرقم ليس في جهات اتصالك</div>
+      <div class="wa-body" id="fxStage"></div>
+      <div class="wa-foot"><span>😊</span><div class="in">اكتب رسالة</div><span>🎤</span></div></div></div>`;
+  }
+  if(it.type==='mail'){
+    const m = it.mail;
+    return `<div class="fx-mock"><div class="mail"><div class="mail-bar"><i></i><i></i><i></i><span>صندوق الوارد — Mail</span></div>
+      <div class="mail-head"><h3>${m.subj}</h3><div class="sender"><div class="av" style="background:${m.col}">${m.ini}</div>
+        <div class="meta"><b>${m.name}</b> &lt;<span class="ltr">${m.addr}</span>&gt;<br>إلى: أنت · اليوم</div></div></div>
+      <div class="mail-body" id="fxStage"></div>
+      <div class="mail-foot">هذه رسالة آلية، الرجاء عدم الرد عليها.</div></div></div>`;
+  }
+  const c = it.call;
+  return `<div class="fx-mock"><div class="callwrap"><div class="callscreen fx-callscreen">
+     <div class="who" style="margin-top:0"><div class="avc ring-anim">${c.ico}</div><h3>${c.name}</h3><div class="sub ltr">${c.num}</div></div>
+     <div class="callbtns"><button class="cbtn no" onclick="fxRejectCall()" title="رفض">📵</button><button class="cbtn ok" onclick="fxAnswerCall()" title="رد">📞</button></div>
+  </div></div></div>`;
+}
+function fxStepsOf(it){
+  if(it.type==='wa'){
+    const w = it.wa;
+    const arr = w.msgs.map(m=>`<div class="bubble">${m}<span class="time">4:12 م</span></div>`);
+    arr.push(`<div class="bubble">${w.linkMsg} <a class="lnk ltr">${w.link}</a><span class="time">4:12 م</span></div>`);
+    return arr;
+  }
+  if(it.type==='mail'){
+    const m = it.mail;
+    return [`<p>${m.greet}</p>`, ...m.paras.map(p=>`<p>${p}</p>`)];
+  }
+  return it.call.lines.map(l=>`<div class="line"><small>المتصل</small>${l}</div>`);
+}
+function fxCurItems(){ return FX.filter(x=>x.type===fxView_); }
+function fxCurItem(){ return fxCurItems()[fxIdx_]; }
+function fxPlaySteps(it){
+  clearTimeout(fxTimer_);
+  fxStepsCache_ = fxStepsOf(it);
+  fxStepN_ = 0;
+  fxAppendLoop();
+}
+function fxAppendLoop(){
+  const it = fxCurItem(); if(!it) return;
+  const el = document.getElementById('fxStage');
+  if(fxStepN_ < fxStepsCache_.length){
+    if(el){ el.insertAdjacentHTML('beforeend', fxStepsCache_[fxStepN_]); el.scrollTop = el.scrollHeight; }
+    fxStepN_++;
+    SFX.ding();
+  }
+  fxRenderCtrl(it);
+  if(fxStepN_ < fxStepsCache_.length){ fxTimer_ = setTimeout(fxAppendLoop, 1800); }
+}
+function fxRenderCtrl(it){
+  const ctrl = document.getElementById('fxCtrl'); if(!ctrl) return;
+  if(fxStepN_ < fxStepsCache_.length){
+    ctrl.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="fxNextStep()">⏭ التالي</button><button class="btn btn-ghost btn-sm" onclick="fxSkipSteps()">⏭⏭ تخطّي</button>`;
+  } else {
+    if(it.type==='mail'){ const el=document.getElementById('fxStage'); if(el && !el.querySelector('.mail-btn')) el.insertAdjacentHTML('beforeend', `<a class="mail-btn">${it.mail.btn}</a>`); }
+    ctrl.innerHTML = `<button class="btn btn-neon btn-sm" onclick="fxGotoFlags()">🚩 اكتشف علامات الخطر</button>`;
+  }
+}
+function fxNextStep(){ clearTimeout(fxTimer_); fxAppendLoop(); }
+function fxSkipSteps(){
+  clearTimeout(fxTimer_);
+  const it = fxCurItem(); const el = document.getElementById('fxStage');
+  if(el && fxStepN_ < fxStepsCache_.length){ el.insertAdjacentHTML('beforeend', fxStepsCache_.slice(fxStepN_).join('')); el.scrollTop = el.scrollHeight; }
+  fxStepN_ = fxStepsCache_.length;
+  fxRenderCtrl(it);
+}
+function fxAnswerCall(){
+  const it = fxCurItem();
+  const mock = document.querySelector('#fxStageCard .fx-mock');
+  if(mock) mock.innerHTML = `<div class="callwrap"><div class="callscreen fx-callscreen">
+     <div class="who" style="margin-top:0"><div class="avc speaking">${it.call.ico}</div><h3>${it.call.name}</h3><div class="sub ltr">${it.call.num}</div></div>
+     <div class="transcript" id="fxStage"></div>
+  </div></div>`;
+  SFX.click();
+  fxPlaySteps(it);
+}
+function fxRejectCall(){
+  const mock = document.querySelector('#fxStageCard .fx-mock');
+  if(mock) mock.innerHTML = '<div class="fx-call-ended">📵 تم رفض المكالمة من رقم غير معروف</div>';
+  const ctrl = document.getElementById('fxCtrl'); if(ctrl) ctrl.innerHTML = '';
+  fxDecide(false);
+}
+function fxGotoFlags(){
+  const it = fxCurItem();
+  fxFoundFlags_ = new Set();
+  document.getElementById('fxCtrl').innerHTML = '';
+  $('#fxStageCard').insertAdjacentHTML('beforeend', `
+    <div class="fx-flags-zone" id="fxFlagsZone">
+      <h5>🚩 اضغط على كل بطاقة لاكتشاف علامة الخطر المخفية خلفها</h5>
+      <div class="fx-flags-grid">${it.flags.map((f,i)=>`<button class="fx-flag-chip" data-i="${i}" onclick="fxRevealFlag(${i})"><span class="q">؟</span><span class="txt" hidden>${f}</span></button>`).join('')}</div>
+      <div class="fx-stage-ctrl" id="fxFlagsCtrl"></div>
+    </div>`);
+  SFX.click();
+  document.getElementById('fxFlagsZone').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function fxRevealFlag(i){
+  const it = fxCurItem();
+  const chip = document.querySelector('#fxFlagsZone .fx-flag-chip[data-i="'+i+'"]');
+  if(!chip || chip.classList.contains('found')) return;
+  chip.classList.add('found'); chip.querySelector('.txt').hidden = false;
+  fxFoundFlags_.add(i);
+  SFX.click();
+  if(fxFoundFlags_.size===it.flags.length){
+    document.getElementById('fxFlagsCtrl').innerHTML = `<button class="btn btn-neon btn-sm" onclick="fxGotoDecision()">✅ التالي: ماذا ستفعل؟</button>`;
+  }
+}
+function fxGotoDecision(){
+  const it = fxCurItem();
+  const lbl = FX_LBL[it.type];
+  const fc = document.getElementById('fxFlagsCtrl'); if(fc) fc.innerHTML = '';
+  $('#fxStageCard').insertAdjacentHTML('beforeend', `
+    <div class="fx-decision" id="fxDecision">
+      <b style="display:block;margin-bottom:8px;font-size:13.5px">❓ ماذا ستفعل الآن؟</b>
+      <div class="fx-act"><button class="btn btn-red btn-sm" onclick="fxDecide(true)">${lbl.risky}</button>
+        <button class="btn btn-neon btn-sm" onclick="fxDecide(false)">${lbl.safe}</button></div>
+    </div>`);
+  document.getElementById('fxDecision').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function fxDecide(risky){
+  clearTimeout(fxTimer_);
+  const it = fxCurItem();
+  const d = document.getElementById('fxDecision'); if(d) d.querySelectorAll('button').forEach(b=>b.disabled = true);
+  if(!fxDone[it.id]){ fxDone[it.id] = 1; fxSave(); }
+  risky ? SFX.bad() : SFX.win();
+  const items = fxCurItems();
+  const isLast = fxIdx_ === items.length - 1;
+  const verdict = risky
+    ? `<div class="fx-v bad">⚠️ لو فعلت هذا فعلاً، كنت ستُعرّض أموالك أو بياناتك لخطر حقيقي الآن.</div>`
+    : `<div class="fx-v good">✅ قرار ممتاز! هذا بالضبط ما يجب فعله في موقف كهذا.</div>`;
+  $('#fxStageCard').insertAdjacentHTML('beforeend', `
+    <div class="fx-aware" id="fxAwareTip">
+      ${verdict}
+      <h5>🚩 علامات الكشف (Red Flags)</h5>
+      <ul class="fx-flags">${it.flags.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <div class="fx-golden"><small>💡 النصيحة الذهبية</small>${it.golden}</div>
+      <div class="fx-reason">🧠 <b>لماذا ينجح هذا الأسلوب؟</b> ${it.reason}</div>
+      <button class="btn btn-neon btn-sm" style="margin-top:12px" onclick="${isLast ? 'fxCategoryDone()' : 'fxNextScenario()'}">${isLast ? '🏁 أنهيت كل سيناريوهات هذا النوع' : '➡ السيناريو التالي'}</button>
+    </div>`);
+  const p = document.getElementById('fxProg'); if(p) p.textContent = 'سيناريو '+(fxIdx_+1)+' من '+items.length+' · '+fxProgText();
+  document.getElementById('fxAwareTip').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function fxNextScenario(){ clearTimeout(fxTimer_); fxIdx_++; fxRenderScenario(); }
+function fxCategoryDone(){
+  $('#view-fin').innerHTML = `
+   <div class="rc-hero" style="text-align:center">
+     <h2><span class="ic">🎉</span> <span class="gt">أكملتَ جميع سيناريوهات ${FX_CATS[fxView_]}</span></h2>
+     <p>أحسنت! استمر لبقية الأنواع لتكتمل خبرتك في اكتشاف الاحتيال المالي.</p>
+     <div class="rc-prog">${fxProgText()}</div>
+     <button class="btn btn-neon" style="margin-top:14px" onclick="fxBackToSelect()">↩ العودة لاختيار نوع الهجوم</button>
+   </div>`;
+}
+function fxRenderScenario(){
+  clearTimeout(fxTimer_);
+  const items = fxCurItems();
+  const it = items[fxIdx_];
+  $('#view-fin').innerHTML = `
+   <div class="rc-hero"><button class="btn btn-ghost btn-sm" style="margin-bottom:14px" onclick="fxBackToSelect()">↩ العودة لاختيار نوع الهجوم</button>
+     <h2><span class="ic">${FX_ICON[it.type]}</span> <span class="gt">${it.title}</span></h2>
+     <span class="fx-tag">${it.tag}</span>
+     <div class="rc-prog" id="fxProg">سيناريو ${fxIdx_+1} من ${items.length} · ${fxProgText()}</div></div>
+   <div class="fx-stage-card" id="fxStageCard">
+     ${fxShellHtml(it)}
+     <div class="fx-stage-ctrl" id="fxCtrl"></div>
+   </div>`;
+  fxStage_ = 'play'; fxFoundFlags_ = new Set();
+  if(it.type!=='call') fxPlaySteps(it);
+}
+function fxProgText(){ return '✅ أكملتَ '+fxDoneCount()+' من '+FX.length+' سيناريوهات'; }
+function fxCategoryScreenHtml(){
+  return `<div class="rc-hero"><h2><span class="ic">💳</span> <span class="gt">الاستغلال المالي — Financial Scams</span></h2>
+     <p>عشرة سيناريوهات واقعية من منظور الضحية: رسائل واتساب، بريد إلكتروني، ومكالمات هاتفية ينتحل فيها المحتالون صفة جهات موثوقة لسرقة أموالك أو بياناتك. اختر نوع السيناريو أولاً، ثم تابع كل سيناريو خطوة بخطوة: الرسائل، اكتشاف علامات الخطر، القرار، ثم النصيحة الذهبية.</p>
+     <div class="rc-prog" id="fxProg">${fxProgText()}</div></div>
+   <div class="fx-cat-grid">${Object.keys(FX_CATS).map(k=>{
+     const items = FX.filter(x=>x.type===k);
+     const done = items.filter(x=>fxDone[x.id]).length;
+     return `<button class="fx-cat-btn" onclick="fxOpenCategory('${k}')">
+       <span class="fx-cat-ic">${FX_ICON[k]}</span>
+       <span class="fx-cat-title">${FX_CATS[k].replace(/^\S+\s/,'')}</span>
+       <span class="fx-cat-sub">${FX_SUB[k]}</span>
+       <span class="fx-cat-count">${items.length} سيناريوهات${done?(' · أكملتَ '+done):''}</span>
+     </button>`;
+   }).join('')}</div>`;
+}
+function renderFin(){
+  if(fxView_==='select'){ $('#view-fin').innerHTML = fxCategoryScreenHtml(); }
+  else { fxRenderScenario(); }
+}
+function fxOpenCategory(t){ fxView_ = t; fxIdx_ = 0; renderFin(); $('#view-fin').scrollTop = 0; }
+function fxBackToSelect(){ clearTimeout(fxTimer_); fxView_ = 'select'; renderFin(); }
+function openFin(){
+  clearTimers(); stopHack(); cur = null; closeOverlay();
+  $('#modal').classList.remove('show');
+  fxView_ = 'select';
+  renderFin(); showView('fin');
 }
 
 /* ---------- عرض الهجوم: شاشتان (المهاجم + الضحية/الخادم) ---------- */
