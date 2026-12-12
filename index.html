@@ -1077,6 +1077,75 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 @media(max-width:900px){.rc-cols{grid-template-columns:1fr}.rc-sum{position:static;order:-1}}
 @media(max-width:760px){.c-split{grid-template-columns:1fr}.c-pane{min-height:240px}.rc-hero{padding:18px}.rc-hero h2{font-size:22px}.rc-main{padding:14px}.rc-ico{width:54px;height:54px;font-size:30px}.c-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.c-atk::after{animation:none;display:none}}
+
+/* ---------- تواصل معنا (Contact) ---------- */
+#view-contact{max-width:980px;margin:0 auto;--field:rgba(0,0,0,.28);--ok-text:#00ff9c;--err-text:#ff6b88;color-scheme:dark}
+:root[data-theme="light"] #view-contact{--field:#fff;--ok-text:#00754a;--err-text:#b3203f;--muted:#51616b;color-scheme:light}
+#view-contact [hidden]{display:none!important}
+#view-contact input,#view-contact select,#view-contact textarea,#view-contact button{font-family:var(--font);color:var(--text)}
+#view-contact button.btn-neon{color:#00121a}
+#view-contact a.btn{text-decoration:none;justify-content:center}
+#view-contact :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@keyframes ctSpin{to{transform:rotate(360deg)}}
+#view-contact .ct-head{text-align:center;margin-bottom:28px;animation:fadeUp .6s both}
+#view-contact .ct-head .ct-kicker{direction:ltr;font-family:var(--mono);font-size:12px;letter-spacing:4px;color:var(--ok-text);opacity:.75}
+#view-contact .ct-head h1{font-size:34px;margin:6px 0}
+#view-contact .ct-head h1 em{font-style:normal;background:linear-gradient(90deg,#00ff9c,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] #view-contact .ct-head h1 em{background:none;color:#00754a}
+#view-contact .ct-head p{color:var(--muted);max-width:560px;margin:0 auto}
+
+#view-contact .ct-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+#view-contact .ct-cat{--c:var(--cyan);text-align:start;border-radius:18px;padding:18px;transition:.25s;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-content:start;animation:fadeUp .6s both}
+#view-contact .ct-cat:nth-child(2){--c:var(--amber);animation-delay:.07s}#view-contact .ct-cat:nth-child(3){--c:var(--violet);animation-delay:.14s}
+#view-contact .ct-cat .ct-e{grid-row:span 2;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;border:1px solid var(--c);background:rgba(127,127,127,.08)}
+#view-contact .ct-cat b{font-family:var(--head);font-size:16px;line-height:1.5}
+#view-contact .ct-cat small{color:var(--muted);font-size:13px;line-height:1.6}
+#view-contact .ct-cat:hover{transform:translateY(-4px);border-color:var(--c)}
+#view-contact .ct-cat[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 28px -6px var(--c)}
+
+#view-contact .ct-card{border-radius:22px;padding:28px;animation:fadeUp .6s .2s both}
+#view-contact .ct-card h2{font-size:20px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+#view-contact .ct-card h2::before{content:"";width:6px;height:22px;background:linear-gradient(180deg,#00ff9c,#00e5ff);border-radius:3px;box-shadow:0 0 12px var(--cyan)}
+#view-contact .ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#view-contact .ct-full{grid-column:1/-1}
+#view-contact label{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+#view-contact label i{color:var(--err-text);font-style:normal}
+#view-contact input,#view-contact select,#view-contact textarea{width:100%;background:var(--field);border:1px solid var(--glass-b);border-radius:12px;padding:11px 14px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+#view-contact input:focus,#view-contact select:focus,#view-contact textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+#view-contact input[type=email]{direction:ltr;text-align:right}
+#view-contact select option{background:var(--panel);color:var(--text)}
+#view-contact textarea{min-height:150px;resize:vertical}
+#view-contact [aria-invalid="true"]{border-color:var(--red)}
+#view-contact .ct-meta{display:flex;justify-content:space-between;gap:10px;min-height:22px;font-size:13px;margin-top:3px}
+#view-contact .ct-err{color:var(--err-text)}
+#view-contact .ct-count{color:var(--muted);font-family:var(--mono);direction:ltr;margin-inline-start:auto}
+#view-contact .ct-hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view-contact .ct-alert{border:1px solid var(--red);background:rgba(255,56,96,.1);border-radius:12px;padding:12px 16px;margin-bottom:14px}
+#view-contact .ct-alert a{color:var(--text);font-weight:700}
+#view-contact .ct-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#view-contact .ct-foot p{color:var(--muted);font-size:13px;max-width:460px}
+#view-contact .btn{padding:11px 26px;border-radius:12px;font-weight:700;font-size:15px;transition:.25s;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+#view-contact .btn-neon{background:linear-gradient(135deg,#00ff9c,#00e5ff);color:#00121a;box-shadow:0 0 18px rgba(0,255,156,.35)}
+#view-contact .btn-neon:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 0 32px rgba(0,255,156,.6)}
+#view-contact .btn-ghost{background:rgba(127,127,127,.06);border:1px solid var(--glass-b);color:var(--text)}
+#view-contact .btn-ghost:hover{border-color:var(--neon)}
+#view-contact .ct-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,18,26,.3);border-top-color:#00121a;animation:ctSpin .7s linear infinite}
+
+#view-contact .ct-done{text-align:center;padding:26px 0}
+#view-contact .ct-done .ct-tick{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:36px;color:var(--ok-text);border:2px solid var(--neon);box-shadow:0 0 30px rgba(0,255,156,.4)}
+#view-contact .ct-done h2{justify-content:center;margin-bottom:6px}#view-contact .ct-done h2::before{display:none}
+#view-contact .ct-done p{color:var(--muted);margin-bottom:18px}
+#view-contact .ct-done .ct-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#view-contact .ct-back{display:block;width:max-content;margin:22px auto 0}
+
+@media(max-width:760px){
+  #view-contact .ct-cats,#view-contact .ct-grid{grid-template-columns:1fr}
+  #view-contact .ct-head h1{font-size:26px}
+  #view-contact .ct-card{padding:20px 16px}
+  #view-contact .ct-foot .btn{width:100%}
+}
+/* خمسة تبويبات على الهاتف دون صف إضافي */
+@media(max-width:560px){.tabs{gap:4px}.tab{padding:5px 9px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -1090,6 +1159,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
     <button class="tab" id="tabHack" onclick="openHack()">🕵️ كيف يخترقونك؟</button>
     <button class="tab" id="tabDevice" onclick="openDevice()">🛡️ حماية جهازك</button>
     <button class="tab" id="tabCases" onclick="openCases()">📰 قصص من الواقع</button>
+    <button class="tab" id="tabContact" onclick="openContact()">✉️ تواصل معنا</button>
   </nav>
   <div class="top-stats">
     <div class="chip">🛡️ الوعي <b id="tScore">100%</b></div>
@@ -1182,6 +1252,63 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 
   <section id="view-fin" class="view"></section>
   <section id="view-cases" class="view"></section>
+
+  <!-- ===== Contact ===== -->
+  <section id="view-contact" class="view">
+    <button class="btn btn-ghost back" onclick="goHome()">→ العودة للوحة التحكم</button>
+  <div class="ct-head">
+    <div class="ct-kicker">CONTACT US</div>
+    <h1>تواصل مع فريق <em dir="ltr">PhishGuard</em></h1>
+    <p>نسعد باستفساراتكم وملاحظاتكم واقتراحاتكم. فريقنا يرحب بتواصلكم.</p>
+  </div>
+
+  <div class="ct-cats" role="group" aria-label="اختر نوع التواصل">
+    <button type="button" class="ct-cat glass" data-type="project" aria-pressed="false"><span class="ct-e" aria-hidden="true">🔍</span><b>استفسار عن المشروع</b><small>أسئلة عن المنصة ومزاياها والهدف منها.</small></button>
+    <button type="button" class="ct-cat glass" data-type="feedback" aria-pressed="false"><span class="ct-e" aria-hidden="true">💡</span><b>ملاحظات واقتراحات</b><small>آراؤكم وأفكاركم لتطوير التجربة.</small></button>
+    <button type="button" class="ct-cat glass" data-type="team" aria-pressed="false"><span class="ct-e" aria-hidden="true">🤝</span><b>التواصل مع الفريق</b><small>استفسارات عامة ومراسلات تخص المشروع.</small></button>
+  </div>
+
+  <section class="ct-card glass">
+    <noscript><p class="ct-alert">يلزم تفعيل JavaScript لإرسال الرسالة.</p></noscript>
+    <form id="ct-form" novalidate>
+      <h2>أرسل رسالتك</h2>
+      <div class="ct-grid">
+        <div><label for="ct-name">الاسم <i aria-hidden="true">*</i></label>
+          <input id="ct-name" name="name" required maxlength="80" autocomplete="name" aria-describedby="ct-name-err">
+          <div class="ct-meta"><span class="ct-err" id="ct-name-err"></span></div></div>
+        <div><label for="ct-email">البريد الإلكتروني <i aria-hidden="true">*</i></label>
+          <input id="ct-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="ct-email-err">
+          <div class="ct-meta"><span class="ct-err" id="ct-email-err"></span></div></div>
+        <div><label for="ct-type">نوع الرسالة <i aria-hidden="true">*</i></label>
+          <select id="ct-type" name="type" required aria-describedby="ct-type-err">
+            <option value="">اختر نوع الرسالة…</option>
+            <option value="project">استفسار عن المشروع</option>
+            <option value="feedback">ملاحظات واقتراحات</option>
+            <option value="team">التواصل مع الفريق</option>
+          </select>
+          <div class="ct-meta"><span class="ct-err" id="ct-type-err"></span></div></div>
+        <div><label for="ct-subject">الموضوع <i aria-hidden="true">*</i></label>
+          <input id="ct-subject" name="subject" required maxlength="120" aria-describedby="ct-subject-err">
+          <div class="ct-meta"><span class="ct-err" id="ct-subject-err"></span></div></div>
+        <div class="ct-full"><label for="ct-message">نص الرسالة <i aria-hidden="true">*</i></label>
+          <textarea id="ct-message" name="message" required maxlength="2000" aria-describedby="ct-message-err"></textarea>
+          <div class="ct-meta"><span class="ct-err" id="ct-message-err"></span><span class="ct-count" id="ct-count">0 / 2000</span></div></div>
+      </div>
+      <div class="ct-hp" aria-hidden="true"><label>اترك هذا الحقل فارغاً<input name="website" id="ct-website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="ct-alert" id="ct-alert" role="alert" hidden></div>
+      <div class="ct-foot">
+        <p>🔒 نستخدم بياناتك للرد على رسالتك فقط. لا تكتب كلمات مرور أو رموز تحقق.</p>
+        <button class="btn btn-neon" id="ct-send" type="submit" disabled><span class="ct-spin" id="ct-spin" hidden></span><span id="ct-sendTxt">إرسال الرسالة</span></button>
+      </div>
+    </form>
+    <div class="ct-done" id="ct-done" role="status" hidden>
+      <div class="ct-tick" aria-hidden="true">✓</div>
+      <h2 id="ct-doneTitle" tabindex="-1">تم إرسال رسالتك</h2>
+      <p>شكراً لتواصلك. سيرد الفريق على البريد الذي كتبته.</p>
+      <div class="ct-btns"><button type="button" class="btn btn-ghost" id="ct-again">إرسال رسالة أخرى</button><a class="btn btn-neon" href="/" onclick="event.preventDefault();goHome()">استكشف المنصة</a></div>
+    </div>
+  </section>
+  </section>
 
   <section id="view-hack" class="view">
     <div class="hbanner" id="hBanner"></div>
@@ -1919,7 +2046,9 @@ function showView(id){
   $('#tabHack').classList.toggle('active', id==='hack');
   $('#tabDevice').classList.toggle('active', id==='device');
   $('#tabCases').classList.toggle('active', id==='cases');
-  $('#tabDash').classList.toggle('active', id!=='hack' && id!=='device' && id!=='cases' && id!=='fin');
+  $('#tabContact').classList.toggle('active', id==='contact');
+  syncContactUrl(id);
+  $('#tabDash').classList.toggle('active', id!=='hack' && id!=='device' && id!=='cases' && id!=='fin' && id!=='contact');
   if(id!=='cases' && typeof closeAttack==='function'){ closeAttack(true); if(typeof closeStory==='function') closeStory(); }
   if(id!=='hack'){ stopHack(); hackCtx = null; }
   window.scrollTo({top:0,behavior:'smooth'});
@@ -4451,6 +4580,124 @@ $('#storyModal').addEventListener('click', e=>{ if(e.target === $('#storyModal')
 resetHack();
 renderDashboard();
 { const b=$('#sndBtn'); if(b) b.textContent = SFX.on ? '🔊' : '🔇'; }
+</script>
+<script>
+/* =========================================================
+   تواصل معنا (Contact): التنقل ثم منطق النموذج
+   ========================================================= */
+function openContact(){
+  clearTimers(); stopHack(); cur = null; closeOverlay(); closeWelcome(); closeVideo();
+  showView('contact');
+}
+/* العنوان /contact يظهر ما دام قسم التواصل مفتوحاً */
+function syncContactUrl(id){
+  if(!/^https?:$/.test(location.protocol)) return;
+  const on = location.pathname === '/contact';
+  if(id==='contact' && !on) history.pushState(null, '', '/contact');
+  else if(id!=='contact' && on) history.pushState(null, '', '/');
+}
+window.addEventListener('popstate', ()=>{
+  if(location.pathname === '/contact') openContact();
+  else if(document.getElementById('view-contact').classList.contains('active')) goHome(true);
+});
+/* الدخول المباشر من رابط /contact (رمز QR) */
+if(location.hash === '#contact' || location.pathname === '/contact'){
+  if(/^https?:$/.test(location.protocol)) history.replaceState(null, '', '/contact');
+  openContact();
+}
+
+(function(){
+  const $ = id => document.getElementById('ct-' + id);
+  const form = $('form'), type = $('type'), send = $('send'), alertBox = $('alert');
+  const cats = [...document.querySelectorAll('.ct-cat')];
+  const FIELDS = ['name','email','type','subject','message'];
+  const MIN = { name:2, email:6, subject:3, message:10 };
+  const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
+  const REQUIRED = { name:'الرجاء كتابة الاسم.', email:'الرجاء كتابة البريد الإلكتروني.', type:'الرجاء اختيار نوع الرسالة.', subject:'الرجاء كتابة الموضوع.', message:'الرجاء كتابة نص الرسالة.' };
+  const SHORT = { name:'الاسم قصير جداً (حرفان على الأقل).', email:'صيغة البريد الإلكتروني غير صحيحة.', subject:'الموضوع قصير جداً (3 أحرف على الأقل).', message:'الرسالة قصيرة جداً (10 أحرف على الأقل).' };
+  const FAIL = {
+    rate_limited:'وصلتنا رسائل كثيرة خلال وقت قصير. حاول مرة أخرى بعد 10 دقائق.',
+    too_fast:'تم الإرسال بسرعة كبيرة. انتظر لحظات ثم اضغط إرسال مرة أخرى.',
+    spam:'تعذر قبول الرسالة لأنها تشبه الرسائل المزعجة. قلّل الروابط وحاول مجدداً.',
+    default:'تعذر إرسال رسالتك الآن. ما كتبته محفوظ في الصفحة، حاول مرة أخرى بعد قليل.'
+  };
+  let started = Date.now(), id = newId(), busy = false;
+
+  function newId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2,12); }
+  function problem(f){
+    const v = $(f).value.trim();
+    if(!v) return REQUIRED[f];
+    if(v.length < (MIN[f]||0)) return SHORT[f];
+    if(f==='email' && !EMAIL_RE.test(v)) return SHORT.email;
+    return '';
+  }
+  function mark(f, msg){ $(f+'-err').textContent = msg; $(f).setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+  function syncCats(){ cats.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.type === type.value))); }
+
+  cats.forEach(c => c.addEventListener('click', () => {
+    $('done').hidden = true; form.hidden = false;
+    type.value = c.dataset.type; id = newId(); syncCats(); mark('type','');
+    form.scrollIntoView({ behavior:'smooth', block:'start' });
+  }));
+  type.addEventListener('change', syncCats);
+  FIELDS.forEach(f => {
+    const el = $(f);
+    el.addEventListener('input', () => {
+      id = newId(); alertBox.hidden = true;
+      if(el.getAttribute('aria-invalid')==='true') mark(f, problem(f));
+      if(f==='message') $('count').textContent = el.value.length + ' / 2000';
+    });
+    el.addEventListener('blur', () => { if(el.value) mark(f, problem(f)); });
+  });
+
+  function showError(code){
+    alertBox.textContent = (FAIL[code] || FAIL.default) + ' ';
+    if(!['rate_limited','too_fast','spam'].includes(code)){
+      const a = document.createElement('a');
+      a.href = 'mailto:phishguard.team@hotmail.com?subject=' + encodeURIComponent($('subject').value) + '&body=' + encodeURIComponent($('message').value);
+      a.textContent = 'أو أرسلها من بريدك مباشرة';
+      alertBox.appendChild(a);
+    }
+    alertBox.hidden = false;
+  }
+  function loading(on){
+    busy = on; send.disabled = on; $('spin').hidden = !on;
+    $('sendTxt').textContent = on ? 'جارٍ الإرسال…' : 'إرسال الرسالة';
+    form.setAttribute('aria-busy', String(on));
+    FIELDS.forEach(f => $(f).disabled = on);
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if(busy) return;
+    alertBox.hidden = true;
+    let first = null;
+    FIELDS.forEach(f => { const m = problem(f); mark(f, m); if(m && !first) first = $(f); });
+    if(first){ first.focus(); return; }
+    const body = { id, website: $('website').value, elapsed: Date.now() - started };
+    FIELDS.forEach(f => body[f] = $(f).value);
+    loading(true);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+    let code = 'default', ok = false, errors = null;
+    try{
+      const res = await fetch('/api/contact', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl.signal });
+      const out = await res.json();
+      ok = res.ok && out.ok === true && !!out.id;
+      code = out.code; errors = out.errors;
+    }catch(err){}
+    clearTimeout(timer);
+    loading(false);
+    if(ok){
+      form.reset(); syncCats(); $('count').textContent = '0 / 2000'; id = newId();
+      form.hidden = true; $('done').hidden = false; $('doneTitle').focus();
+    }else if(errors){
+      Object.keys(errors).forEach(f => mark(f, errors[f]==='required' ? REQUIRED[f] : (SHORT[f] || 'القيمة أطول من المسموح.')));
+    }else showError(code);
+  });
+  $('again').addEventListener('click', () => { $('done').hidden = true; form.hidden = false; started = Date.now(); $('name').focus(); });
+  send.disabled = false;
+
+})();
 </script>
 </body>
 </html>
