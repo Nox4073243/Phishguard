@@ -4626,6 +4626,10 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
     spam:'تعذر قبول الرسالة لأنها تشبه الرسائل المزعجة. قلّل الروابط وحاول مجدداً.',
     default:'تعذر إرسال رسالتك الآن. ما كتبته محفوظ في الصفحة، حاول مرة أخرى بعد قليل.'
   };
+  /* ---- إعدادات الإرسال ---- */
+  const FORMSPREE_URL = 'https://formspree.io/f/mjyryqna';
+  const MAIL_TO = 'phishguard.team@hotmail.com';
+  const MAIL_SUBJECT = 'تواصل مع فريق PhishGuard';
   let started = Date.now(), id = newId(), busy = false;
 
   function newId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2,12); }
@@ -4655,13 +4659,37 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
     el.addEventListener('blur', () => { if(el.value) mark(f, problem(f)); });
   });
 
-  function showError(code){
+  /* رابط mailto صحيح: الموضوع ثابت، والقيم مرمّزة، والجسم يضم بيانات الزائر */
+  function typeLabel(){ const o = type.options[type.selectedIndex]; return (o && o.value) ? o.textContent.trim() : ''; }
+  function mailtoUrl(){
+    const clean = v => String(v || '').replace(/[\r\n]+/g, ' ').trim();
+    const head = 'الاسم: ' + clean($('name').value) + '\r\n' +
+                 'البريد الإلكتروني: ' + clean($('email').value) + '\r\n' +
+                 'نوع الرسالة: ' + typeLabel() + '\r\n' +
+                 'الموضوع: ' + clean($('subject').value) + '\r\n\r\n';
+    let msg = $('message').value.trim();
+    const mk = m => 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(MAIL_SUBJECT) + '&body=' + encodeURIComponent(head + m);
+    let url = mk(msg);
+    /* بعض برامج البريد ترفض الروابط الطويلة جداً: نقصّ الرسالة عند الحاجة */
+    while(url.length > 1900 && msg.length > 20){ msg = msg.slice(0, Math.floor(msg.length * 0.85)); url = mk(msg + '…'); }
+    return url;
+  }
+  /* تشخيص للمطوّر في console فقط: لا يتضمن نص الرسالة ولا بيانات الزائر */
+  function diag(info){ try{ console.error('[PhishGuard contact] فشل الإرسال', info); }catch(e){} }
+
+  function showError(code, ref){
     alertBox.textContent = (FAIL[code] || FAIL.default) + ' ';
     if(!['rate_limited','too_fast','spam'].includes(code)){
       const a = document.createElement('a');
-      a.href = 'mailto:phishguard.team@hotmail.com?subject=' + encodeURIComponent($('subject').value) + '&body=' + encodeURIComponent($('message').value);
+      a.href = mailtoUrl();
       a.textContent = 'أو أرسلها من بريدك مباشرة';
       alertBox.appendChild(a);
+    }
+    if(ref){
+      const r = document.createElement('small');
+      r.style.cssText = 'display:block;margin-top:6px;opacity:.7;direction:ltr;text-align:right;font-family:var(--mono)';
+      r.textContent = 'ref: ' + ref;
+      alertBox.appendChild(r);
     }
     alertBox.hidden = false;
   }
@@ -4679,25 +4707,63 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
     let first = null;
     FIELDS.forEach(f => { const m = problem(f); mark(f, m); if(m && !first) first = $(f); });
     if(first){ first.focus(); return; }
-    const body = { id, website: $('website').value, elapsed: Date.now() - started };
-    FIELDS.forEach(f => body[f] = $(f).value);
+    /* مصيدة البوتات: حقل مخفي يملؤه الآلي فقط */
+    if($('website').value){
+      form.reset(); syncCats(); $('count').textContent = '0 / 2000';
+      form.hidden = true; $('done').hidden = false; $('doneTitle').focus(); return;
+    }
+    if(Date.now() - started < 2500){ showError('too_fast'); return; }
+
+    /* أسماء الحقول كما يستقبلها Formspree: name / email / message + _subject لموضوع رسالة البريد */
+    const payload = {
+      name: $('name').value.trim(),
+      email: $('email').value.trim(),
+      type: typeLabel(),
+      subject: $('subject').value.trim(),
+      message: $('message').value.trim(),
+      _subject: 'PhishGuard — ' + $('subject').value.trim()
+    };
     loading(true);
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-    let code = 'default', ok = false, errors = null;
+    let ok = false, code = 'default', ref = '', errors = null;
     try{
-      const res = await fetch('/api/contact', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl.signal });
-      const out = await res.json();
-      ok = res.ok && out.ok === true && !!out.id;
-      code = out.code; errors = out.errors;
-    }catch(err){}
+      const res = await fetch(FORMSPREE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Accept':'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal
+      });
+      const raw = await res.text();
+      let out = null; try{ out = JSON.parse(raw); }catch(_){}
+      if(res.ok && out && out.ok !== false){
+        ok = true;
+      }else{
+        ref = 'HTTP-' + res.status;
+        if(res.status === 429) code = 'rate_limited';
+        if(res.status === 422 && out && Array.isArray(out.errors)){
+          const fe = {};
+          out.errors.forEach(x => { if(x && FIELDS.includes(x.field)) fe[x.field] = (x.code === 'REQUIRED_FIELD' || x.code === 'TYPE_EMPTY') ? 'required' : 'invalid'; });
+          if(Object.keys(fe).length) errors = fe;
+        }
+        diag({ stage:'response', url:FORMSPREE_URL, status:res.status, statusText:res.statusText,
+               formspreeError: out && out.error, formspreeErrors: out && out.errors,
+               bodyPreview: out ? undefined : raw.slice(0, 300) });
+      }
+    }catch(err){
+      /* TypeError = شبكة/CORS/حظر؛ AbortError = انتهت المهلة */
+      ref = err && err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK';
+      diag({ stage:'fetch', url:FORMSPREE_URL, name:err && err.name, message:err && err.message,
+             online:navigator.onLine, origin:location.origin });
+    }
     clearTimeout(timer);
     loading(false);
     if(ok){
       form.reset(); syncCats(); $('count').textContent = '0 / 2000'; id = newId();
       form.hidden = true; $('done').hidden = false; $('doneTitle').focus();
     }else if(errors){
-      Object.keys(errors).forEach(f => mark(f, errors[f]==='required' ? REQUIRED[f] : (SHORT[f] || 'القيمة أطول من المسموح.')));
-    }else showError(code);
+      Object.keys(errors).forEach(f => mark(f, errors[f]==='required' ? REQUIRED[f] : (SHORT[f] || 'القيمة غير صالحة.')));
+      first = $(Object.keys(errors)[0]); if(first) first.focus();
+    }else showError(code, ref);
   });
   $('again').addEventListener('click', () => { $('done').hidden = true; form.hidden = false; started = Date.now(); $('name').focus(); });
   send.disabled = false;
