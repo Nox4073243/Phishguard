@@ -1270,7 +1270,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 
   <section class="ct-card glass">
     <noscript><p class="ct-alert">يلزم تفعيل JavaScript لإرسال الرسالة.</p></noscript>
-    <form id="ct-form" novalidate>
+    <form id="ct-form" action="https://formspree.io/f/mjyryqna" method="POST" novalidate>
       <h2>أرسل رسالتك</h2>
       <div class="ct-grid">
         <div><label for="ct-name">الاسم <i aria-hidden="true">*</i></label>
@@ -1294,7 +1294,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
           <textarea id="ct-message" name="message" required maxlength="2000" aria-describedby="ct-message-err"></textarea>
           <div class="ct-meta"><span class="ct-err" id="ct-message-err"></span><span class="ct-count" id="ct-count">0 / 2000</span></div></div>
       </div>
-      <div class="ct-hp" aria-hidden="true"><label>اترك هذا الحقل فارغاً<input name="website" id="ct-website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="ct-hp" aria-hidden="true"><label>اترك هذا الحقل فارغاً<input name="_gotcha" id="ct-website" tabindex="-1" autocomplete="off"></label></div>
       <div class="ct-alert" id="ct-alert" role="alert" hidden></div>
       <div class="ct-foot">
         <p>🔒 نستخدم بياناتك للرد على رسالتك فقط. لا تكتب كلمات مرور أو رموز تحقق.</p>
@@ -1305,7 +1305,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
       <div class="ct-tick" aria-hidden="true">✓</div>
       <h2 id="ct-doneTitle" tabindex="-1">تم إرسال رسالتك</h2>
       <p>شكراً لتواصلك. سيرد الفريق على البريد الذي كتبته.</p>
-      <div class="ct-btns"><button type="button" class="btn btn-ghost" id="ct-again">إرسال رسالة أخرى</button><a class="btn btn-neon" href="/" onclick="event.preventDefault();goHome()">استكشف المنصة</a></div>
+      <div class="ct-btns"><button type="button" class="btn btn-ghost" id="ct-again">إرسال رسالة أخرى</button><a class="btn btn-neon" href="./" onclick="event.preventDefault();goHome()">استكشف المنصة</a></div>
     </div>
   </section>
   </section>
@@ -4589,20 +4589,23 @@ function openContact(){
   clearTimers(); stopHack(); cur = null; closeOverlay(); closeWelcome(); closeVideo();
   showView('contact');
 }
-/* العنوان /contact يظهر ما دام قسم التواصل مفتوحاً */
+/* مجلد الموقع، ليعمل أيضاً على GitHub Pages داخل مسار فرعي */
+const CT_BASE = location.pathname.replace(/\/(index\.html|contact(\/(index\.html)?)?)?$/, '/');
+const CT_PATH = CT_BASE + 'contact';
+/* العنوان …/contact يظهر ما دام قسم التواصل مفتوحاً */
 function syncContactUrl(id){
   if(!/^https?:$/.test(location.protocol)) return;
-  const on = location.pathname === '/contact';
-  if(id==='contact' && !on) history.pushState(null, '', '/contact');
-  else if(id!=='contact' && on) history.pushState(null, '', '/');
+  const on = location.pathname === CT_PATH;
+  if(id==='contact' && !on) history.pushState(null, '', CT_PATH);
+  else if(id!=='contact' && on) history.pushState(null, '', CT_BASE);
 }
 window.addEventListener('popstate', ()=>{
-  if(location.pathname === '/contact') openContact();
+  if(location.pathname === CT_PATH) openContact();
   else if(document.getElementById('view-contact').classList.contains('active')) goHome(true);
 });
 /* الدخول المباشر من رابط /contact (رمز QR) */
-if(location.hash === '#contact' || location.pathname === '/contact'){
-  if(/^https?:$/.test(location.protocol)) history.replaceState(null, '', '/contact');
+if(location.hash === '#contact'){
+  if(/^https?:$/.test(location.protocol)) history.replaceState(null, '', CT_PATH);
   openContact();
 }
 
@@ -4619,11 +4622,11 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
     rate_limited:'وصلتنا رسائل كثيرة خلال وقت قصير. حاول مرة أخرى بعد 10 دقائق.',
     too_fast:'تم الإرسال بسرعة كبيرة. انتظر لحظات ثم اضغط إرسال مرة أخرى.',
     spam:'تعذر قبول الرسالة لأنها تشبه الرسائل المزعجة. قلّل الروابط وحاول مجدداً.',
+    network:'لم يصلنا تأكيد بالإرسال. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
     default:'تعذر إرسال رسالتك الآن. ما كتبته محفوظ في الصفحة، حاول مرة أخرى بعد قليل.'
   };
-  let started = Date.now(), id = newId(), busy = false;
+  let started = Date.now(), busy = false;
 
-  function newId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2,12); }
   function problem(f){
     const v = $(f).value.trim();
     if(!v) return REQUIRED[f];
@@ -4636,14 +4639,14 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
 
   cats.forEach(c => c.addEventListener('click', () => {
     $('done').hidden = true; form.hidden = false;
-    type.value = c.dataset.type; id = newId(); syncCats(); mark('type','');
+    type.value = c.dataset.type; syncCats(); mark('type','');
     form.scrollIntoView({ behavior:'smooth', block:'start' });
   }));
   type.addEventListener('change', syncCats);
   FIELDS.forEach(f => {
     const el = $(f);
     el.addEventListener('input', () => {
-      id = newId(); alertBox.hidden = true;
+      alertBox.hidden = true;
       if(el.getAttribute('aria-invalid')==='true') mark(f, problem(f));
       if(f==='message') $('count').textContent = el.value.length + ' / 2000';
     });
@@ -4674,25 +4677,37 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
     let first = null;
     FIELDS.forEach(f => { const m = problem(f); mark(f, m); if(m && !first) first = $(f); });
     if(first){ first.focus(); return; }
-    const body = { id, website: $('website').value, elapsed: Date.now() - started };
-    FIELDS.forEach(f => body[f] = $(f).value);
+    if($('website').value){ showError('spam'); return; }
+    if(Date.now() - started < 3000){ showError('too_fast'); return; }
+    if(($('message').value.match(/https?:\/\/|www\./gi) || []).length > 5){ showError('spam'); return; }
+    /* تُجمع البيانات قبل تعطيل الحقول. حقل email يصبح عنوان الرد (Reply-To) */
+    const data = new FormData(form), label = type.options[type.selectedIndex].text;
+    FIELDS.forEach(f => data.set(f, $(f).value.trim()));
+    data.set('type', label);
+    data.set('_subject', '[PhishGuard · ' + label + '] ' + $('subject').value.trim());
     loading(true);
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-    let code = 'default', ok = false, errors = null;
+    let code = 'network', ok = false, errors = [];
     try{
-      const res = await fetch('/api/contact', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: ctl.signal });
+      const res = await fetch(form.action, { method:'POST', headers:{ Accept:'application/json' }, body: data, signal: ctl.signal });
+      code = res.status === 429 ? 'rate_limited' : 'default';
       const out = await res.json();
-      ok = res.ok && out.ok === true && !!out.id;
-      code = out.code; errors = out.errors;
+      ok = res.ok && out.ok === true;
+      if(!ok){
+        errors = out.errors || [];
+        console.warn('Formspree:', res.status, errors.map(x => x.message).join(' | ') || out.error);
+      }
     }catch(err){}
     clearTimeout(timer);
     loading(false);
     if(ok){
-      form.reset(); syncCats(); $('count').textContent = '0 / 2000'; id = newId();
+      form.reset(); syncCats(); $('count').textContent = '0 / 2000';
       form.hidden = true; $('done').hidden = false; $('doneTitle').focus();
-    }else if(errors){
-      Object.keys(errors).forEach(f => mark(f, errors[f]==='required' ? REQUIRED[f] : (SHORT[f] || 'القيمة أطول من المسموح.')));
-    }else showError(code);
+    }else{
+      const bad = errors.map(x => x.field).filter(f => FIELDS.includes(f));
+      if(bad.length) bad.forEach(f => mark(f, SHORT[f] || REQUIRED[f]));
+      else showError(code);
+    }
   });
   $('again').addEventListener('click', () => { $('done').hidden = true; form.hidden = false; started = Date.now(); $('name').focus(); });
   send.disabled = false;
