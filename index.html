@@ -79,6 +79,9 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 .btn-red:hover{box-shadow:0 0 24px rgba(255,56,96,.55);transform:translateY(-2px)}
 .btn-amber{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);color:var(--amber)}
 .btn-amber:hover{box-shadow:0 0 18px rgba(255,176,32,.3);transform:translateY(-2px)}
+.btn-cyan{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.5);color:var(--cyan)}
+.btn-cyan:hover{box-shadow:0 0 18px rgba(0,229,255,.3);transform:translateY(-2px)}
+:root[data-theme="light"] .btn-cyan{background:rgba(0,150,180,.1);border-color:rgba(0,107,128,.55);color:#006b80}
 
 /* ---------- Dashboard ---------- */
 .hero{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center;padding:30px;border-radius:22px;position:relative;overflow:hidden}
@@ -1447,6 +1450,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
     <div class="w-btns">
       <button class="btn btn-neon" id="wStart" onclick="startJourney()">🚀 ابدأ الرحلة <small>Start Journey</small></button>
       <button class="btn btn-amber" id="wVideo" onclick="welcomeVideo()">▶ شاهد الفيديو التعريفي</button>
+      <button class="btn btn-cyan" id="wContact" onclick="welcomeContact()">✉️ تواصل معنا <small>Contact Us</small></button>
     </div>
   </div>
 </div>
@@ -2037,6 +2041,7 @@ $('#vModal').addEventListener('click', e=>{ if(e.target === $('#vModal')) closeV
 function closeWelcome(){ $('#wModal').classList.remove('show'); }
 function startJourney(){ closeWelcome(); startNext(); }
 function welcomeVideo(){ closeWelcome(); openVideo(); }
+function welcomeContact(){ closeWelcome(); openContact(); }
 $('#wModal').classList.add('show');
 
 /* ---------- التنقل ---------- */
