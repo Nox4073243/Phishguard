@@ -2289,9 +2289,8 @@ function acceptCall(){
     <div class="transcript" id="tr"></div>
     <div class="snote" id="snote"></div>
     <div class="playzone" id="playZone">
-      <button class="playbtn" onclick="playCall()" title="تشغيل المكالمة">▶</button>
+      <button class="playbtn" onclick="startCall(this)" title="تشغيل المكالمة">▶</button>
       <div class="lbl">تشغيل المكالمة</div>
-      <div class="pzbtns"><button class="btn btn-ghost btn-sm skipbtn" onclick="skipVoice()">📄 قراءة النص (بدون صوت)</button></div>
     </div>
     <div class="otp-box" id="otpBox">
       <div class="smsline">📩 <b>${v.sms.from}</b><br>${v.sms.body(cur.code)}</div>
@@ -2342,13 +2341,32 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', stopCallAudio);
 
+/* زر ▶: يبدأ التسجيل بعد ثانية واحدة، مرة واحدة فقط مهما تكرر الضغط */
+function startCall(btn){
+  if(!cur || cur.done || cur.n!==3 || btn.disabled) return;
+  btn.disabled = true;
+  const v = cur.v, vo = CALL_VOICE[cur.vi], my = callToken;
+  let a = null;
+  if(vo && VAR[3][cur.vi] === v && typeof Audio !== 'undefined'){
+    /* iPhone يمنع تشغيل الصوت المؤجَّل ما لم يبدأ العنصر نفسه أثناء الضغطة: نشغّله صامتاً ثم نوقفه */
+    a = new Audio(); a.preload = 'auto'; a.src = vo.src; a.muted = true;
+    const p = a.play();
+    if(p && p.then) p.then(()=>{ if(a.muted){ a.pause(); a.currentTime = 0; } }).catch(()=>{});
+  }
+  later(()=>{
+    if(!cur || cur.done || cur.v !== v || my !== callToken || !btn.isConnected) return;
+    if(!a) return playCall();
+    a.pause(); try{ a.currentTime = 0; }catch(e){} a.muted = false;
+    playRecorded(v, vo, a);
+  }, 1000);
+}
 function playCall(){
   if(!cur || cur.done || cur.n!==3) return;
   const vo = CALL_VOICE[cur.vi];
   if(!vo || VAR[3][cur.vi] !== cur.v || typeof Audio === 'undefined') return playCallTTS();
   playRecorded(cur.v, vo);
 }
-function playRecorded(v, vo){
+function playRecorded(v, vo, ready){
   stopSpeech();                                    // يوقف أي تسجيل أو نطق سابق قبل البدء
   const my = ++callToken, tr = $('#tr');
   tr.innerHTML = ''; $('#otpBox').classList.remove('show');
@@ -2356,7 +2374,7 @@ function playRecorded(v, vo){
   const note = $('#snote'); if(note) note.textContent = '';
   const av = $('#callAv'), bars = [...document.querySelectorAll('#viz i')];
   if(!vo._e){ vo._e = []; for(let i=0;i<vo.env.length;i+=2) vo._e.push(parseInt(vo.env.substr(i,2),16)/99); }
-  const a = new Audio(); a.preload = 'auto'; a.src = vo.src;
+  const a = ready || new Audio(); if(!ready){ a.preload = 'auto'; a.src = vo.src; }
   const S = { a, raf:0, shown:0, started:false, resume:false, tv:0 };
   callAud = S;
   const live = ()=> callAud === S && my === callToken;
@@ -3594,9 +3612,16 @@ function renderHMode(){
     return `<button class="hm ${k===hKey?'on':''}" onclick="selectHack('${k}')" aria-pressed="${k===hKey}"><span class="hmi">${s.ic}</span><span><b>${s.name}</b><small>${s.desc}</small></span></button>`;
   }).join('');
 }
+/* الخطوات التي بدأ سرد وصفها، فيبقى وصفها ظاهراً حتى «إعادة» أو تغيير المحاكاة */
+const hShown = new Set();
+function revealStep(i){
+  hShown.add(i);
+  const el = document.querySelectorAll('#hSteps .hs span')[i];
+  if(el) el.style.visibility = '';
+}
 function renderHSteps(active){
   const sc = HSC[hKey];
-  $('#hSteps').innerHTML = sc.steps.map((s,i)=>`<button class="hs ${i<active?'done':i===active?'on':''}" onclick="hackGo(${i})" aria-label="الخطوة ${i+1}"><b>${i<active?'✓':i+1}</b><div><strong>${s.short}</strong><span>${s.exp}</span></div></button>`).join('');
+  $('#hSteps').innerHTML = sc.steps.map((s,i)=>`<button class="hs ${i<active?'done':i===active?'on':''}" onclick="hackGo(${i})" aria-label="الخطوة ${i+1}"><b>${i<active?'✓':i+1}</b><div><strong>${s.short}</strong><span${hShown.has(i) ? '' : ' style="visibility:hidden"'}>${s.exp}</span></div></button>`).join('');
 }
 function renderVictim(s){
   const scr = $('#vScr');
@@ -3880,6 +3905,8 @@ function nEnter(pos){
   const v = VIS[hKey][`${i}.${c[3]}.${c[4]}${c[5] ? '.'+c[5] : ''}`] || {};
   nApply(v);
   nAt = (v.at || []).map(([d,fx])=>({ t:c[0]+d, fx }));
+  if(!hAuto) revealStep(i);
+  else if(c[3]==='exp') nAt.unshift({ t:c[0], fx:{ reveal:i } });
 }
 function nApply(v){
   const layer = $('#vLayer'), s = HSC[hKey].steps[nStepNow];
@@ -3897,6 +3924,7 @@ function nApply(v){
   }).filter(Boolean));
   if(v.shake){ const m = $('#vMon'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); sLater(()=>m.classList.remove('shake'), 1700); }
   if(v.flash) hFlash(v.flash);
+  if(v.reveal !== undefined) revealStep(v.reveal);
 }
 /* تشغيل قائمة مقاطع ابتداءً من أولها */
 function nStart(queue){
@@ -3948,7 +3976,7 @@ function resetHack(){
   $('#hBody').innerHTML = '<div class="tl dim">// استخدم «التالي» للتنقل يدوياً أو «تشغيل تلقائي» لمتابعة العرض مع التعليق الصوتي…</div><span class="tcur" id="tCur">█</span>';
   setProg(0, 0, 0);
   $('#hPct').textContent = '0%'; $('#hTime').textContent = '00:00'; $('#hCount').textContent = '';
-  renderHSteps(-1); nTicks();
+  hShown.clear(); renderHSteps(-1); nTicks();
   $('#hCap').textContent = `${sc.name} — ${sc.steps.length} مراحل`;
   $('#hSub').textContent = ''; $('#hDef').textContent = ''; $('#hEnd').innerHTML = '';
   renderVictim({ scene:()=>vnote('💻 جهاز الضحية يعمل بشكل طبيعي… ابدأ العرض','.2s'), led:false });
