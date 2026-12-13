@@ -3571,21 +3571,20 @@ const HSC = {
 };
 
 /* ---------- حالة العرض ---------- */
-let hKey = 'phish', hStep = -1, hAuto = false, hEnded = false, hVoiceBusy = false, hAutoReady = false, hAutoAt = 0, hAutoTok = 0, hT0 = 0;
-let hTimers = [], hStepTimers = [], hRun = 0, hTick = null;
-const STEP_MS = 3000;
+let hKey = 'phish', hStep = -1, hAuto = false, hEnded = false;
+let hTimers = [], hStepTimers = [], hRun = 0;
 
 function hLater(fn,ms){ const t = setTimeout(fn, ms); hTimers.push(t); return t; }
 function sLater(fn,ms){ const t = setTimeout(fn, ms); hStepTimers.push(t); return t; }
 function sEvery(fn,ms){ const t = setInterval(fn, ms); hStepTimers.push(t); return t; }
 function clearStepTimers(){
-  hStepTimers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); hStepTimers = [];
+  hStepTimers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); hStepTimers = []; tQueue = []; tBusy = false;
   const x = $('#xfer'); if(x) x.innerHTML = '';
   const bx = $('#hackBox'); if(bx) bx.classList.remove('recv');
 }
 function stopHack(){
   hTimers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); hTimers = [];
-  clearStepTimers(); hTick = null; hAuto = false; hAutoReady = false; hVoiceBusy = false; hAutoTok++; hRun++; stopSpeech();
+  clearStepTimers(); hAuto = false; hRun++; nStop(); stopSpeech();
 }
 
 /* ---------- واجهة ---------- */
@@ -3598,7 +3597,6 @@ function renderHMode(){
 function renderHSteps(active){
   const sc = HSC[hKey];
   $('#hSteps').innerHTML = sc.steps.map((s,i)=>`<button class="hs ${i<active?'done':i===active?'on':''}" onclick="hackGo(${i})" aria-label="الخطوة ${i+1}"><b>${i<active?'✓':i+1}</b><div><strong>${s.short}</strong><span>${s.exp}</span></div></button>`).join('');
-  $('#hTicks').innerHTML = sc.steps.slice(1).map((_,i)=>`<i style="inset-inline-start:${((i+1)/sc.steps.length*100).toFixed(2)}%"></i>`).join('');
 }
 function renderVictim(s){
   const scr = $('#vScr');
@@ -3621,7 +3619,7 @@ function updHCtl(){
   n.textContent = hStep < 0 ? '▶ ابدأ' : hStep >= N-1 ? '✓ إنهاء' : 'التالي ⏭';
   a.textContent = hAuto ? '⏸ إيقاف التشغيل التلقائي' : '▶ تشغيل تلقائي';
   a.classList.toggle('on', hAuto);
-  t.textContent = hAuto ? '⏱ الوضع التلقائي · كل 3 ثوانٍ' : '🖐 الوضع اليدوي';
+  t.textContent = hAuto ? '⏱ الوضع التلقائي · مع التعليق الصوتي' : '🖐 الوضع اليدوي';
   t.classList.toggle('auto', hAuto);
   ix.textContent = hEnded ? 'اكتملت' : hStep < 0 ? `0 / ${N}` : `${hStep+1} / ${N}`;
 }
@@ -3635,34 +3633,33 @@ function tline(cls, text){
 const barTxt = (t,p)=>{ const n = Math.round(p/10); return `${t} ${p}% [${'#'.repeat(n)}${'-'.repeat(10-n)}]`; };
 const fullTxt = ln => ln.bar ? barTxt(ln.t,100) : ln.t;
 function stepHeader(i){ const sc = HSC[hKey]; return tline('sh', `الخطوة ${i+1}/${sc.steps.length}: ${sc.steps[i].t}`); }
-function rebuildTerm(i, animateCurrent){
+function rebuildTerm(i){
   const sc = HSC[hKey];
   $('#hBody').innerHTML = '<span class="tcur" id="tCur">█</span>';
   for(let k=0;k<i;k++){ stepHeader(k); sc.steps[k].lines.forEach(ln=>tline(ln.c, fullTxt(ln))); }
   stepHeader(i);
-  if(animateCurrent) playStepLines(i); else sc.steps[i].lines.forEach(ln=>tline(ln.c, fullTxt(ln)));
 }
-function playStepLines(i){
-  const L = HSC[hKey].steps[i].lines, my = hRun; let k = 0;
-  const nxt = ()=>{
-    if(my!==hRun || k>=L.length) return;
-    const ln = L[k++], d = tline(ln.c, '');
-    if(ln.bar){
-      let p = 0;
-      const id = sEvery(()=>{
-        p = Math.min(100, p + 8 + Math.floor(Math.random()*10));
-        d.textContent = barTxt(ln.t, p); $('#hBody').scrollTop = 1e6;
-        if(p >= 100){ clearInterval(id); sLater(nxt, 150); }
-      }, 90);
-    } else {
-      let n = 0; const per = ln.cmd ? 3 : 6;
-      const id = sEvery(()=>{
-        n += per; d.textContent = ln.t.slice(0, n); $('#hBody').scrollTop = 1e6;
-        if(n >= ln.t.length){ clearInterval(id); sLater(nxt, 170); }
-      }, 30);
-    }
-  };
-  nxt();
+let tQueue = [], tBusy = false;
+function typeLines(list){ tQueue.push(...list); if(!tBusy) typeNext(); }
+function typeNext(){
+  const ln = tQueue.shift(), my = hRun;
+  if(!ln){ tBusy = false; return; }
+  tBusy = true;
+  const d = tline(ln.c, ''), done = (id, wait)=>{ clearInterval(id); sLater(()=>{ if(my===hRun) typeNext(); }, wait); };
+  if(ln.bar){
+    let p = 0;
+    const id = sEvery(()=>{
+      p = Math.min(100, p + 8 + Math.floor(Math.random()*10));
+      d.textContent = barTxt(ln.t, p); $('#hBody').scrollTop = 1e6;
+      if(p >= 100) done(id, 150);
+    }, 90);
+  } else {
+    let n = 0; const per = ln.cmd ? 3 : 6;
+    const id = sEvery(()=>{
+      n += per; d.textContent = ln.t.slice(0, n); $('#hBody').scrollTop = 1e6;
+      if(n >= ln.t.length) done(id, 170);
+    }, 30);
+  }
 }
 
 /* ---------- المؤثرات السينمائية ---------- */
@@ -3689,89 +3686,269 @@ function startXfer(){
   spawn(); sEvery(spawn, 240);
 }
 
-/* ---------- التعليق الصوتي (Pitch 1 · Rate 0.95 · أفضل صوت عربي) ---------- */
-function hSpeak(text){
-  /* أُلغي التعليق الصوتي لهذا القسم عمداً؛ يعتمد العرض على النصوص والحركة فقط. */
-  hVoiceBusy = false;
+/* ---------- التعليق الصوتي المسجّل: هو الذي يقود توقيت المشاهد ---------- */
+/* كل مقطع: [بداية, نهاية, رقم الخطوة, نوع النص (vo/exp), رقم الجملة] — النص نفسه يؤخذ من HSC دون أي تغيير */
+const NARR = {
+ phish:{ src:'audio/simulation1-phishing.mp3', cues:[
+  [0,4.32,0,'vo',0],[4.68,10.13,0,'vo',1],[10.59,16.23,0,'exp',0],[16.67,23.69,1,'exp',0],[24.19,29.77,2,'exp',0],[30.20,34.06,3,'exp',0],[34.47,39.07,4,'exp',0],
+  [39.49,43.09,1,'vo',0],[43.43,48.96,1,'vo',1],[49.47,53.01,2,'vo',0],[53.37,58.33,2,'vo',1],[58.71,63.48,3,'vo',0],[63.85,68.31,3,'vo',1],[68.78,75.52,4,'vo',0],[75.87,78.68,4,'vo',1]]},
+ usb:{ src:'audio/simulation2-usb.mp3', cues:[
+  [0,5.51,0,'vo',0],[6.01,8.81,0,'vo',1],[9.24,16.13,0,'exp',0],[16.63,22.57,1,'exp',0],[23.00,28.58,2,'exp',0],[28.99,32.98,3,'exp',0],[33.40,36.41,4,'exp',0],
+  /* التسجيل ينطق الجملة الختامية هنا أيضاً (تتكرر في النهاية) */
+  [36.76,41.33,4,'vo',1,'again'],
+  [41.84,50.41,1,'vo',0],[50.83,52.94,2,'vo',0],[53.32,57.73,2,'vo',1],[58.11,62.59,3,'vo',0],[63.08,66.65,4,'vo',0],[66.98,71.71,4,'vo',1]]},
+ vuln:{ src:'audio/simulation3-vulnerability.mp3', cues:[
+  [0,3.41,0,'vo',0],[3.82,8.68,0,'vo',1],[9.15,14.46,0,'exp',0],[14.88,20.46,1,'exp',0],[20.86,25.70,2,'exp',0],[26.15,30.01,3,'exp',0],[30.41,34.70,4,'exp',0],
+  [35.10,39.85,1,'vo',0],[40.17,43.29,1,'vo',1],[43.68,45.17,2,'vo',0],[45.49,50.42,2,'vo',1],[50.70,54.55,3,'vo',0],[55.03,60.61,4,'vo',0],[60.99,64.13,4,'vo',1]]},
+ file:{ src:'audio/simulation4-malware.mp3', cues:[
+  [0,7.53,0,'vo',0],[8.04,12.01,0,'exp',0],[12.36,17.06,1,'exp',0],[17.48,20.90,2,'exp',0],[21.32,25.00,3,'exp',0],
+  [25.36,28.23,1,'vo',0],[28.62,33.72,1,'vo',1],[34.13,37.46,2,'vo',0],[37.82,41.95,2,'vo',1],[42.28,44.05,3,'vo',0],[44.35,49.01,3,'vo',1]]}
+};
+const sentence = c => HSC[hKey].steps[c[2]][c[3]].split(/(?<=\.)\s+/)[c[4]];
+
+/* ---------- ما يظهر على الشاشة مع كل جملة ---------- */
+/* scene: مشهد جديد · add: إضافة فوق المشهد · note: تعليق أسفل الشاشة · lines: أسطر الطرفية · at: أحداث بعد ثوانٍ من بداية الجملة */
+const calm = title => S_calm(title,'').replace(/<div class="vnote"[^>]*><\/div>$/,'');
+const steal = label => S_steal(label,'').replace(/<div class="vnote"[^>]*><\/div>$/,'');
+const loadWin = (title, html) => vwin('left:20%;top:12%;width:60%;animation-delay:0s', title, `<div class="vload">${html}</div>`);
+const vbar = sec => `<div class="vbar"><i style="animation:vfill ${sec}s linear forwards"></i></div>`;
+const usbDrop = note => '<div class="vusb">🔌</div>' + vnote(note,'.9s');
+const usbToast = '<div class="vtoast" style="animation-delay:0s">🔌 <b>جهاز جديد</b><br><span class="ltr">USB Drive (E:) — Salary_2026</span></div>';
+const fakeBrowser = () => vwin('left:14%;top:34%;width:80%;animation-delay:0s','🌐 Browser','<div class="vurl">⚠ http://bank-secure-update.xyz/verify</div><div class="vload"><div class="spin"></div><p>جارٍ التحقق من حسابك…</p></div>');
+const bankMsg = () => '<div class="vmsg" style="left:92px;top:12px;width:46%"><b>🏦 بنك الأمان</b><br>تم إيقاف حسابك مؤقتاً. حدّث بياناتك الآن:<br><u class="ltr" style="color:#53bdeb">http://bank-secure-update.xyz/verify</u></div>';
+const uac = () => '<div class="vdim"></div>' + vwin('left:24%;top:14%;width:52%;animation-delay:.2s','🛡 User Account Control',`<div style="font-size:30px;text-align:center">🛡️</div><b>هل تسمح لهذا التطبيق بإجراء تغييرات على جهازك؟</b><br><small class="ltr">${esc(fileName())}</small><div class="vbtns"><button class="vbtn yes">نعم</button><button class="vbtn">لا</button></div>`);
+const fileScene = () => HSC.file.steps[0].scene();
+const own = k => i => HSC[k].steps[i].scene();
+const sP = own('phish'), sU = own('usb'), sV = own('vuln');
+
+const VIS = {
+ phish:{
+  '0.vo.0': { scene:()=> bankMsg() + vcur('88%','78%','40%','24%','1s','1.2s') + vclk('40%','24%','2.3s'), lines:[0,2] },
+  '0.vo.1': { add:fakeBrowser, lines:[1], at:[[2.6,{note:'🎭 صفحة صنعها المهاجم'}]] },
+  '0.exp.0':{ scene:()=> fakeBrowser(), at:[[2.8,{add:bankMsg, note:'📨 الرابط يُرسل إلى الضحية'}]] },
+  '1.exp.0':{ scene:()=> loadWin('🌐 Browser',`<div class="spin"></div><b>إدخال البيانات / تحميل الملف…</b>${vbar(3)}`), lines:[hl('[*] Victim submitted data...','dim')],
+              at:[[3.4,{shake:true, note:'🕳️ استغلال ثغرة في المتصفح', lines:[hl('[*] Exploiting browser vulnerability...','warn')]}]] },
+  '2.exp.0':{ scene:()=> calm('📝 تقرير_المبيعات.docx'), lines:[0], at:[[1.2,{lines:[1], flash:'ACCESS GRANTED', note:'🔁 اتصال عكسي للتحكم بالجهاز'}]] },
+  '3.exp.0':{ scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1,2] },
+  '4.exp.0':{ scene:()=> sP(4), led:true, lines:[0,1,2,3], at:[[1.2,{flash:'FULL CONTROL'}]] },
+  '1.vo.0': { scene:()=> sP(1), lines:[0] },
+  '1.vo.1': { note:'☣️ برنامج خبيث داخل «التحديث»', lines:[1], at:[[2.8,{note:'🛡️ محاولة تجاوز مضاد الفيروسات', lines:[2]}]] },
+  '2.vo.0': { scene:()=> calm('📝 تقرير_المبيعات.docx'), lines:[0,1], at:[[1.2,{flash:'ACCESS GRANTED'}]] },
+  '2.vo.1': { note:'😌 الضحية لا يرى أي شيء غريب…', lines:[2,3], at:[[2.6,{note:'🕶️ …لكن المهاجم داخل جهازه'}]] },
+  '3.vo.0': { scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1] },
+  '3.vo.1': { note:'📌 الملفات الأصلية ما زالت موجودة', lines:[2] },
+  '4.vo.0': { scene:()=> sP(4), led:true, lines:[0,1,2,3], at:[[1.5,{flash:'FULL CONTROL'}]] },
+  '4.vo.1': { note:'🖱️ كل هذا بدأ بنقرة واحدة', add:()=> vclk('50%','45%','.3s') }
+ },
+ usb:{
+  '0.vo.0': { scene:()=> usbDrop('🧑 فلاشة أمام المكتب…'), lines:[0], at:[[3.2,{add:()=>usbToast, note:'🔌 الفضول دفعه لتوصيلها', lines:[2]}]] },
+  '0.vo.1': { note:'⏳ حيلة قديمة وما زالت فعّالة' },
+  '0.exp.0':{ scene:()=> usbDrop('🎯 فلاشة مفخخة أمام مبنى الشركة'), lines:[0,1], at:[[3.8,{note:'⏳ المهاجم ينتظر أن يوصّلها أحدهم'}]] },
+  '1.exp.0':{ scene:()=> sU(1), lines:[0], at:[[3.2,{lines:[1]}]] },
+  '2.exp.0':{ scene:()=> calm('📊 Budget_2026.xlsx'), lines:[0,1], at:[[1.5,{flash:'ACCESS GRANTED', note:'🔁 اتصال من الداخل إلى المهاجم'}],[4,{note:'🧱 الجدار الناري تم تجاوزه'}]] },
+  '3.exp.0':{ scene:()=> steal('Documents.zip · 2,870 ملف'), steal:true, lines:[0,1,2] },
+  '4.exp.0':{ scene:()=> sU(4), led:true, lines:[0,1,2], at:[[1.2,{flash:'FULL CONTROL'}]] },
+  '4.vo.1.again': { note:'🔌 كل هذا من فلاشة واحدة' },
+  '1.vo.0': { scene:()=> sU(1), lines:[0], at:[[4.2,{lines:[1], note:'⚙️ برنامج خفي يعمل في الخلفية'}],[6.4,{lines:[2], note:'🛡️ محاولة تجاوز الحماية'}]] },
+  '2.vo.0': { scene:()=> calm('📊 Budget_2026.xlsx'), lines:[0,1], at:[[.9,{flash:'ACCESS GRANTED'}]] },
+  '2.vo.1': { note:'😌 الضحية يواصل عمله دون أن يلاحظ شيئاً', lines:[2,3] },
+  '3.vo.0': { scene:()=> steal('Documents.zip · 2,870 ملف'), steal:true, lines:[0,1,2] },
+  '4.vo.0': { scene:()=> sU(4), led:true, lines:[0,1,2], at:[[1.2,{flash:'FULL CONTROL'}]] },
+  '4.vo.1': { note:'🔌 فلاشة واحدة لم يعرف مصدرها' }
+ },
+ vuln:{
+  '0.vo.0': { scene:()=> calm('🖥️ Server'), note:'🔍 فحص الشبكة بحثاً عن أجهزة قديمة', lines:[0] },
+  '0.vo.1': { scene:()=> sV(0), lines:[1,2] },
+  '0.exp.0':{ scene:()=> calm('🖥️ Server'), note:'🔍 البحث عن ثغرات معروفة', lines:[0], at:[[2.6,{note:'⚠️ جهاز غير محدَّث', lines:[1,2]}]] },
+  '1.exp.0':{ scene:()=> calm('🖥️ Server'), note:'📤 طلب مصمَّم خصيصاً للثغرة', lines:[0], at:[[3.2,{scene:()=> sV(1), shake:true, lines:[1,2]}]] },
+  '2.exp.0':{ scene:()=> calm('🗄 Server Dashboard'), lines:[0,1], at:[[1.2,{flash:'ACCESS GRANTED', note:'🔁 الجهاز يتصل بالمهاجم بنفسه'}]] },
+  '3.exp.0':{ scene:()=> steal('Documents.zip + customers.db'), steal:true, lines:[0,1,2,3] },
+  '4.exp.0':{ scene:()=> sV(4), led:true, lines:[0,1,2,3], at:[[1.5,{flash:'FULL CONTROL'}]] },
+  '1.vo.0': { scene:()=> sV(1), shake:true, lines:[0,1], note:'🕳️ ثغرة معروفة كان يمكن إصلاحها بتحديث' },
+  '1.vo.1': { shake:true, add:()=>'<div class="vred"></div>', note:'❌ اهتزت الشاشة وظهرت رسالة خطأ', lines:[2] },
+  '2.vo.0': { scene:()=> calm('🗄 Server Dashboard'), lines:[0,1], at:[[.5,{flash:'ACCESS GRANTED'}]] },
+  '2.vo.1': { note:'😌 الضحية لا يشعر بشيء', lines:[2,3] },
+  '3.vo.0': { scene:()=> steal('Documents.zip + customers.db'), steal:true, lines:[0,1,2,3] },
+  '4.vo.0': { scene:()=> sV(4), led:true, lines:[0,1,2,3], at:[[2,{flash:'FULL CONTROL'}]] },
+  '4.vo.1': { note:'⚙️ تحديث واحد كان سيمنع كل هذا' }
+ },
+ file:{
+  '0.vo.0': { scene:()=> fileScene().replace('--dl:.3s','--dl:1.2s').replace('--d:1.6s','--d:2.5s'), lines:[0,1], at:[[2.8,{lines:[2]}]] },
+  '0.exp.0':{ scene:fileScene, lines:[0,1,2] },
+  '1.exp.0':{ scene:uac, lines:[0], at:[[2.6,{lines:[1], note:'🛡️ محاولة تجاوز مضاد الفيروسات'}]] },
+  '2.exp.0':{ scene:()=> calm('🎮 اللعبة قيد التشغيل…'), lines:[0,1,2], at:[[.9,{flash:'ACCESS GRANTED'}]] },
+  '3.exp.0':{ scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1,2] },
+  '1.vo.0': { scene:uac, lines:[0] },
+  '1.vo.1': { add:()=> vcur('85%','82%','54%','54%','0s','.8s') + vclk('54%','54%','.8s') + '<div class="vflash" style="animation-delay:.9s"></div>', lines:[1], at:[[2.8,{note:'🔓 صلاحيات كاملة للملف الخبيث', lines:[2]}]] },
+  '2.vo.0': { scene:()=> calm('🎮 اللعبة قيد التشغيل…'), lines:[0], at:[[.9,{flash:'ACCESS GRANTED'}]] },
+  '2.vo.1': { note:'⌨️ المهاجم يكتب الأوامر وكأنه أمام الحاسوب', lines:[1,2] },
+  '3.vo.0': { scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1,2,3], at:[[.7,{flash:'FILES STOLEN'}]] },
+  '3.vo.1': { note:'📌 المستندات وكلمات المرور عند المهاجم' }
+ }
+};
+
+/* ---------- المشغّل: تسجيل واحد فقط، وساعة صامتة احتياطية إن تعذّر تحميله (بلا صوت آلي) ---------- */
+let nAud = null, nSilent = false, nClock = 0, nStamp = 0, nPlaying = false, nTimer = null;
+let nQueue = [], nPos = -1, nAt = [], nSeen = new Set(), nStepNow = -1, nLineSeen = new Set(), nMaxStep = -1;
+const nCues = ()=> NARR[hKey].cues;
+const nDur  = ()=> nCues()[nCues().length-1][1];
+const nTime = ()=> nSilent ? nClock + (nPlaying ? (performance.now()-nStamp)/1000 : 0) : (nAud ? nAud.currentTime : 0);
+function nLoad(){
+  nStop();
+  const a = new Audio(); a.preload = 'auto'; a.src = NARR[hKey].src; a.muted = !SFX.on;
+  a.onerror = ()=>{ if(nAud===a) nGoSilent(); };
+  nAud = a; nSilent = false;
+}
+function nGoSilent(){
+  if(nSilent) return;
+  nClock = nAud ? nAud.currentTime || nClock : nClock; nSilent = true; nStamp = performance.now();
+  toast('ℹ تعذّر تحميل التسجيل الصوتي؛ يستمر العرض بالنص والحركة.');
+}
+function nSeek(t){
+  if(nSilent){ nClock = t; nStamp = performance.now(); return; }
+  nClock = t; try{ nAud.currentTime = t; }catch(e){}
+}
+function nPlay(){
+  nPlaying = true; nStamp = performance.now();
+  if(!nTimer) nTimer = setInterval(nTick, 60);
+  if(nSilent) return;
+  const a = nAud, p = a.play();
+  if(p && p.catch) p.catch(err=>{
+    if(nAud!==a || !nPlaying) return;
+    if(err && err.name==='NotAllowedError'){ nPause(); hAuto = false; updHCtl(); toast('اضغط «تشغيل تلقائي» لبدء الصوت'); }
+    else if(!err || err.name!=='AbortError') nGoSilent();
+  });
+}
+function nPause(){
+  if(nSilent && nPlaying) nClock = nTime();
+  nPlaying = false; if(nAud) nAud.pause();
+  if(nTimer){ clearInterval(nTimer); nTimer = null; }
+}
+function nStop(){
+  nPause(); nClock = 0; nQueue = []; nPos = -1; nAt = [];
+  if(nAud){ nAud.onerror = null; nAud.removeAttribute('src'); try{ nAud.load(); }catch(e){} nAud = null; }
+}
+function nTick(){
+  if(nPos < 0 || !nPlaying) return;
+  if(nAud) nAud.muted = !SFX.on;
+  const t = nTime(), cues = nCues(), i = nQueue[nPos], c = cues[i], ni = nQueue[nPos+1];
+  while(nAt.length && t >= nAt[0].t) nApply(nAt.shift().fx);
+  if(ni !== undefined){
+    if(ni === i+1){ if(t >= cues[ni][0] - .15) nEnter(nPos+1); }
+    else if(t >= c[1] + .2){ nSeek(Math.max(0, cues[ni][0] - .15)); nEnter(nPos+1); }
+  } else if(t >= c[1] + .2 || (nAud && nAud.ended)){ nQueueDone(); }
+  nProgress();
+}
+function nQueueDone(){
+  nPause(); while(nAt.length) nApply(nAt.shift().fx);
+  if(hAuto){ finishHack(); return; }
+  nProgress(); updHCtl();
+}
+function nProgress(){
+  if(nPos < 0) return;
+  const t = nTime(), N = HSC[hKey].steps.length, cues = nCues();
+  let pct;
+  if(hAuto) pct = Math.min(1, t/nDur())*100;
+  else {
+    const mine = nQueue.map(i=>cues[i]), total = mine.reduce((a,c)=>a+c[1]-c[0],0);
+    const gone = mine.reduce((a,c)=>a+Math.max(0, Math.min(c[1],t)-c[0]),0);
+    pct = (hStep + (nPos >= 0 ? Math.min(1, gone/total) : 0))/N*100;
+  }
+  setProg(pct, pct, 0); $('#hPct').textContent = Math.round(pct)+'%';
+  const mm = v => String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.floor(v%60)).padStart(2,'0');
+  $('#hTime').textContent = mm(Math.min(t, nDur()));
+}
+/* علامات شريط التقدم: حسب الخطوات يدوياً، وحسب زمن التسجيل تلقائياً */
+function nTicks(){
+  const N = HSC[hKey].steps.length, cues = nCues();
+  const at = hAuto ? cues.filter((c,i)=>i && c[2]!==cues[i-1][2]).map(c=>c[0]/nDur()) : Array.from({length:N-1},(_,i)=>(i+1)/N);
+  $('#hTicks').innerHTML = at.map(x=>`<i style="inset-inline-start:${(x*100).toFixed(2)}%"></i>`).join('');
+}
+function nEnter(pos){
+  nPos = pos;
+  const c = nCues()[nQueue[pos]], i = c[2], s = HSC[hKey].steps[i], N = HSC[hKey].steps.length;
+  while(nAt.length) nApply(nAt.shift().fx);
+  if(i !== nStepNow){
+    clearStepTimers(); rebuildTerm(i); nLineSeen = new Set(); nStepNow = i; hStep = i; nSeen = new Set();
+    nMaxStep = Math.max(nMaxStep, i);
+    $('#vMon').classList.remove('shake');
+    $('#hCap').textContent = `الخطوة ${i+1}/${N}: ${s.t}`;
+    $('#hDef').textContent = s.def;
+    renderHSteps(i); nTicks(); updHCtl();
+  }
+  $('#hSub').textContent = '💬 ' + sentence(c);
+  const v = VIS[hKey][`${i}.${c[3]}.${c[4]}${c[5] ? '.'+c[5] : ''}`] || {};
+  nApply(v);
+  nAt = (v.at || []).map(([d,fx])=>({ t:c[0]+d, fx }));
+}
+function nApply(v){
+  const layer = $('#vLayer'), s = HSC[hKey].steps[nStepNow];
+  if(v.scene){
+    $('#vScr').className = 'vscr' + (v.steal ? ' steal' : '');
+    $('#xfer').innerHTML = ''; layer.innerHTML = v.scene(); $('#vLed').classList.toggle('on', !!v.led);
+    if(v.steal){ if(!nSeen.has('xfer'+nStepNow)){ nSeen.add('xfer'+nStepNow); startXfer(); } }
+  }
+  if(v.add) layer.insertAdjacentHTML('beforeend', v.add());
+  if(v.note){ layer.querySelectorAll('.vnote').forEach(n=>n.remove()); layer.insertAdjacentHTML('beforeend', vnote(v.note,'0s')); }
+  if(v.lines) typeLines(v.lines.map(x=>{
+    if(typeof x !== 'number') return x;
+    if(nLineSeen.has(x)) return null;
+    nLineSeen.add(x); return s.lines[x];
+  }).filter(Boolean));
+  if(v.shake){ const m = $('#vMon'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); sLater(()=>m.classList.remove('shake'), 1700); }
+  if(v.flash) hFlash(v.flash);
+}
+/* تشغيل قائمة مقاطع ابتداءً من أولها */
+function nStart(queue){
+  clearStepTimers(); nPause(); nQueue = queue; nPos = -1; nAt = []; nSeen = new Set(); nStepNow = -1;
+  hEnded = false; $('#hEnd').innerHTML = '';
+  if(!nAud) nLoad();
+  nSeek(Math.max(0, nCues()[queue[0]][0] - .15)); nEnter(0); nPlay(); nProgress(); updHCtl();
 }
 
 /* ---------- الخطوات: عرض / تنقل ---------- */
-function showStep(i, animate){
-  const sc = HSC[hKey], N = sc.steps.length, s = sc.steps[i];
-  clearStepTimers(); stopSpeech(); hVoiceBusy = false; hEnded = false; hStep = i;
-  $('#hEnd').innerHTML = '';
-  rebuildTerm(i, animate !== false);
-  renderHSteps(i);
-  $('#hCap').textContent = `الخطوة ${i+1}/${N}: ${s.t}`;
-  $('#hSub').textContent = '💬 ' + s.vo;
-  $('#hDef').textContent = s.def;
-  renderVictim(s);
-  const m = $('#vMon'); m.classList.remove('shake');
-  if(s.fx === 'glitch'){ void m.offsetWidth; m.classList.add('shake'); sLater(()=>m.classList.remove('shake'), 1700); }
-  if(s.ok) sLater(()=>hFlash(s.okTxt || 'ACCESS GRANTED'), 900);
-  if(s.fx === 'steal') startXfer();
-  setProg(i/N*100, (i+1)/N*100, hAuto ? STEP_MS : 900);
-  hSpeak(s.vo);
-  if(hAuto) scheduleAuto();
-  updHCtl();
+/* يدوياً: كل خطوة تشغّل جملها كلها (الشرح ثم التفصيل) وتتوقف عند نهايتها */
+function showStep(i){
+  const q = [];
+  nCues().forEach((c,k)=>{ if(c[2]===i && !c[5]) q.push(k); });
+  hStep = i; nStart(q); nTicks();
 }
-function scheduleAuto(){
-  const tok = ++hAutoTok;
-  hAutoReady = false; hAutoAt = Date.now() + STEP_MS;
-  hLater(()=>{ if(tok!==hAutoTok) return; hAutoReady = true; tryAdvance(); }, STEP_MS);
-}
-function tryAdvance(){ if(hAuto && hAutoReady && !hVoiceBusy && !hEnded) hackNext(true); }
-function startTick(){
-  if(hTick) return;
-  hTick = setInterval(()=>{
-    const s = Math.floor((Date.now()-hT0)/1000);
-    $('#hTime').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
-    const bar = $('#hBar'), pw = bar.parentElement.getBoundingClientRect().width || 1;
-    $('#hPct').textContent = Math.min(100, Math.round(bar.getBoundingClientRect().width/pw*100)) + '%';
-    const c = $('#hCount');
-    if(hAuto && !hEnded){
-      if(hAutoReady && hVoiceBusy) c.textContent = '🔊 بانتظار انتهاء التعليق الصوتي…';
-      else { const r = Math.max(0, Math.ceil((hAutoAt-Date.now())/1000)); c.textContent = r>0 ? `⏱ الخطوة التالية بعد ${r} ث` : ''; }
-    } else c.textContent = '';
-  }, 200);
-  hTimers.push(hTick);
-}
-function pauseAuto(){ hAuto = false; hAutoTok++; hAutoReady = false; updHCtl(); }
-function hackNext(fromAuto){
+function pauseAuto(){ hAuto = false; nPause(); updHCtl(); }
+function hackNext(){
   const N = HSC[hKey].steps.length;
-  if(!fromAuto && hAuto) pauseAuto();
+  if(hAuto) pauseAuto();
   if(hEnded) return;
   if(hStep >= N-1){ finishHack(); return; }
-  if(hStep < 0){ hT0 = Date.now(); startTick(); }
-  showStep(hStep+1, true);
+  showStep(hStep+1);
 }
 function hackPrev(){
   if(hAuto) pauseAuto();
-  if(hEnded){ showStep(HSC[hKey].steps.length-1, false); return; }
-  if(hStep > 0) showStep(hStep-1, false);
+  if(hEnded){ showStep(HSC[hKey].steps.length-1); return; }
+  if(hStep > 0) showStep(hStep-1);
 }
 function hackGo(i){
   if(hAuto) pauseAuto();
-  if(hStep < 0){ hT0 = Date.now(); startTick(); }
-  showStep(i, true);
+  showStep(i);
 }
+let nResume = null;   /* قائمة التشغيل التلقائي التي أوقفها المستخدم مؤقتاً */
 function toggleAuto(){
-  if(hAuto){ pauseAuto(); return; }
+  if(hAuto){ nResume = nQueue; pauseAuto(); return; }
   if(hEnded) resetHack();
   hAuto = true;
-  if(hStep < 0){ hT0 = Date.now(); startTick(); showStep(0, true); }
-  else { scheduleAuto(); updHCtl(); }
+  if(nResume && nResume === nQueue && nPos >= 0){ nTicks(); nPlay(); updHCtl(); return; }
+  const first = hStep > 0 ? nCues().findIndex(c=>c[2]===hStep) : 0;
+  nStart(nCues().map((_,k)=>k).slice(first)); nTicks();
 }
 function selectHack(k){ if(!HSC[k]) return; hKey = k; resetHack(); }
 function resetHack(){
-  stopHack(); hStep = -1; hEnded = false;
+  stopHack(); hStep = -1; hEnded = false; nResume = null; nMaxStep = -1; nLoad();
   const sc = HSC[hKey];
   renderHMode();
   $('#hHost').textContent = sc.host;
-  $('#hBody').innerHTML = '<div class="tl dim">// استخدم «التالي» للتنقل يدوياً أو «تشغيل تلقائي» لعرض الخطوات كل 3 ثوانٍ…</div><span class="tcur" id="tCur">█</span>';
+  $('#hBody').innerHTML = '<div class="tl dim">// استخدم «التالي» للتنقل يدوياً أو «تشغيل تلقائي» لمتابعة العرض مع التعليق الصوتي…</div><span class="tcur" id="tCur">█</span>';
   setProg(0, 0, 0);
   $('#hPct').textContent = '0%'; $('#hTime').textContent = '00:00'; $('#hCount').textContent = '';
-  renderHSteps(-1);
+  renderHSteps(-1); nTicks();
   $('#hCap').textContent = `${sc.name} — ${sc.steps.length} مراحل`;
   $('#hSub').textContent = ''; $('#hDef').textContent = ''; $('#hEnd').innerHTML = '';
   renderVictim({ scene:()=>vnote('💻 جهاز الضحية يعمل بشكل طبيعي… ابدأ العرض','.2s'), led:false });
@@ -3795,8 +3972,8 @@ function hackToCard(){
 }
 function finishHack(){
   const sc = HSC[hKey], N = sc.steps.length;
-  clearStepTimers(); stopSpeech(); hVoiceBusy = false;
-  hAuto = false; hAutoTok++; hAutoReady = false; hEnded = true; hStep = N-1;
+  clearStepTimers(); nPause(); nQueue = []; nPos = -1; nAt = []; nResume = null; stopSpeech();
+  hAuto = false; hEnded = true; hStep = N-1;
   renderHSteps(N);
   const bar = $('#hBar'); bar.style.transition = 'width .4s'; bar.style.width = '100%';
   $('#hPct').textContent = '100%'; $('#hCount').textContent = '';
