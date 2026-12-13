@@ -1162,6 +1162,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
     <button class="tab" id="tabHack" onclick="openHack()">🕵️ كيف يخترقونك؟</button>
     <button class="tab" id="tabDevice" onclick="openDevice()">🛡️ حماية جهازك</button>
     <button class="tab" id="tabCases" onclick="openCases()">📰 قصص من الواقع</button>
+    <button class="tab" id="tabRecover" onclick="openEmergency()">🚨 مركز الطوارئ</button>
     <button class="tab" id="tabContact" onclick="openContact()">✉️ تواصل معنا</button>
   </nav>
   <div class="top-stats">
@@ -1178,6 +1179,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
   <section id="view-dashboard" class="view active">
     <div class="intro-bar">
       <button class="btn-play" id="introBtn" onclick="openVideo()"><span class="pl">▶</span> شاهد الفيديو التعريفي <small>Watch Intro Video</small></button>
+      <button class="btn btn-red" id="emBtn" onclick="openEmergency()">🚨 مركز الطوارئ السيبراني</button>
       <span class="secure" id="secureBadge" hidden>🛡️ أنت في أمان <small>You are Secure</small></span>
     </div>
     <div class="hero">
@@ -1254,6 +1256,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
   </section>
 
   <section id="view-fin" class="view"></section>
+  <section id="view-recover" class="view"></section>
   <section id="view-cases" class="view"></section>
 
   <!-- ===== Contact ===== -->
@@ -1982,7 +1985,7 @@ function resetAll(){
   const resets = (S.resets||0) + 1;
   const log = S.log || [];
   S = defaults();                                // النقاط 100% · XP 0 · الهجمات 0 · المكتملة 0
-  S.resets = resets; S.log = log;
+  S.resets = resets; S.log = log; clearRecover();
   clearTimers(); stopHack(); cur = null; closeOverlay();
   $('#modal').classList.remove('show');
   addLog('reset','أعاد ضبط التقدم');            // يحفظ الحالة أيضاً
@@ -2052,8 +2055,9 @@ function showView(id){
   $('#tabDevice').classList.toggle('active', id==='device');
   $('#tabCases').classList.toggle('active', id==='cases');
   $('#tabContact').classList.toggle('active', id==='contact');
+  $('#tabRecover').classList.toggle('active', id==='recover');
   syncContactUrl(id);
-  $('#tabDash').classList.toggle('active', id!=='hack' && id!=='device' && id!=='cases' && id!=='fin' && id!=='contact');
+  $('#tabDash').classList.toggle('active', id!=='hack' && id!=='device' && id!=='cases' && id!=='fin' && id!=='contact' && id!=='recover');
   if(id!=='cases' && typeof closeAttack==='function'){ closeAttack(true); if(typeof closeStory==='function') closeStory(); }
   if(id!=='hack'){ stopHack(); hackCtx = null; }
   window.scrollTo({top:0,behavior:'smooth'});
@@ -2206,7 +2210,7 @@ function bestArabicVoice(){
   const score = v => (/natural|neural|online/i.test(v.name)?6:0) + (/google|microsoft|apple/i.test(v.name)?2:0) + (/^ar[-_]SA/i.test(v.lang)?2:0) + (v.localService?0:1);
   return ar.slice().sort((a,b)=>score(b)-score(a))[0];
 }
-function stopSpeech(){ try{ if(SPEECH) speechSynthesis.cancel(); }catch(e){} }
+function stopSpeech(){ try{ if(SPEECH) speechSynthesis.cancel(); }catch(e){} stopCallAudio(); }
 
 /* ينطق الجمل تباعاً (Pitch 1.05 · Rate 1.1) ويستدعي onStart عند بدء كل جملة و onDone بعد الانتهاء */
 function speakSeq(sentences, onStart, onDone){
@@ -2299,7 +2303,120 @@ function acceptCall(){
   const tm = setInterval(()=>{ secs++; const t=$('#timer'); if(t) t.textContent = String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0'); }, 1000);
   timers.push(tm);
 }
+/* ---------- تسجيلات أصوات المتصلين (Recorded caller voices) ----------
+   كل مكالمة = ملف MP3 واحد + وقت بدء ونهاية كل سطر من أسطرها الثلاثة (بالثواني).
+   كل المزامنة (الفقاعة، رسالة SMS، حلقة الصورة الرمزية، موجة الصوت) تُقرأ من ساعة الملف audio.currentTime
+   فلا تنحرف عند الإيقاف أو الاستئناف. الفهرس يطابق ترتيب V: 1 البنك · 2 المحفظة · 3 التوصيل · 4 الجرائم المالية · 5 الدعم الفني.
+   env = غلاف سعة الصوت كل 50ms (ثنائي الخانات سداسي عشري 00-63) لتحريك الموجة مع الصوت الحقيقي. */
+const CALL_VOICE = [
+ /* 1 · البنك */
+ { src:'audio/call1-bank.mp3', cue:[[0.06,3.20],[3.76,6.36],[6.89,12.16]],
+   env:'1743636349221c1f1915110b0602010101001c46636363635e5245262b272b27394947362825374f4e3b291e1d1c1c1e1511121b283131271c1d2221241e1e0c07060503010101010101092f63636359615b576363573a333e5963594f3b2412162a29221314202a2d1f15111d364c48332524231e140f0f10181d1f130f0a080403020101010101031522284263636355485f51463b251b13182a312d170d1f251a0b06060117344331201f211d2331372d21150c030202071b375a54574c584c352f37473c231d2527191c2e40423f38271a191e26251d11203f594e4237302e31342d29292d261d1c1c3a4e54391b130e090603020100' },
+ /* 2 · المحفظة الرقمية */
+ { src:'audio/call2-wallet.mp3', cue:[[0.06,4.12],[4.56,8.60],[8.93,13.23]],
+   env:'121b1e1b376363636363625a4c3720110c0e100d0804000000072963636348403d485b5a513e303c424d2d291d273425241f32414c55545347452d1f1a21323e313424252a3548382c222017171e2217100b0a020404040000001530423037475b573a351c2a2f312d2726323942464f5a49412f271b25315763635f45462c2724414e463827160a070a1b2239435a635251464b37282e4245332b323833435259493c33291b0f0b1318160c070302000003222c35263c4949403e463f505863635e4a2a221b1d1e151933454c453537353a332c312b23282e39221916201c1107163853533c22141c3e6363461d152f3d37292123445e5e3b211e1e21160e0b1315140e1112130d08020000' },
+ /* 3 · مندوب التوصيل */
+ { src:'audio/call3-delivery.mp3', cue:[[0.07,4.58],[5.00,9.16],[9.58,12.92]],
+   env:'0f3c63636334392f2817110a060402011f50636363635e624d5f626349281f273a3c2420385f62523639465053534d3d393b4746444435281c23231a1828414d4539291c0f0d142a4049483c372c25241f1f18130b0608090d0c0c0703010000000000132021173e63634f4236353a4e584e3d2e2c3a49473f45515b412e1c140e0a07040510191e283d4f48505f5e5c4c635a573e2a1524455f4e5754552c17222f48524c331a101b2c39302527303f3024151a19120a06050303000000053c565f293050636363635d564d3d2f31302e182e46523f27191b21231525404f4a322b3041514444404c3e2a1e29312b1b222a3a394640343434321f140e0a07040506060200' },
+ /* 4 · الجرائم المالية */
+ { src:'audio/call4-financial-crimes.mp3', cue:[[0.07,4.44],[4.84,9.42],[9.73,14.34]],
+   env:'0e192b3362636363634b564e4e321e0a0605040201000000000009375e63634e373a4249575f4542352b1216191813183c5a635e3d241211120b14282e252322301d1817191919243c463f2a161819181e27261a0d0a070706040100000000020b1d2a2e63636363382f3841472d2013283a48352227272e241d141d2a2d281c2f3029241c332c321f201d27252117121a2d3c38200e04020101000c20241b292e301c232118252d32262e28181f2f321e1f29323136332311050505060201000105284140223b5f635257594d48493a14050201022f56634035394b46545e634d373a3026111923433c332322242b313b383130232d3029212f424e3322171411355c63503f463f2f160e13232c2b262d2c24181c20232226362e230e0b090502010000' },
+ /* 5 · الدعم الفني */
+ { src:'audio/call5-technical-support.mp3', cue:[[0.07,5.17],[5.55,8.63],[8.96,12.98]],
+   env:'113a5f5d3a1d26272b17130a07030100000011355558543637353a2d3f5463534d381d1622271b110d0a040100000000134a63613c504e564963635d53505b60483c2d373b474b3e3425292d3a3722151931504d351c2221282736342e2217101919191e201e0f08040100000000094063636363634d3924233e4c4a4541422311233b545a523519181f2319262c24282d352423313f3c31261c12121d2b29261d1c2423312722110b10100c070200000000193543563d39244a5e63563f2a29426263636349311d1a111b2b35424d4e3f332717080100000a2a3938233a4f5f535763635d3f402e2710151d27201a1214141b253532292f2d3e352717120f0f06040303030100' }
+];
+const CALL_LEAD = 0.05;            // تظهر الفقاعة قبل بدء النطق بـ 50ms
+let callAud = null;                // الجلسة الصوتية الحالية (واحدة فقط في أي وقت)
+
+function stopCallAudio(){
+  const s = callAud; if(!s) return;
+  callAud = null;                  // أولاً: تُبطل كل مؤقتات وأحداث هذه الجلسة
+  cancelAnimationFrame(s.raf);
+  try{ s.a.onplaying = s.a.onended = s.a.onerror = null; s.a.pause(); s.a.removeAttribute('src'); s.a.load(); }catch(e){}
+  stopViz();
+}
+document.addEventListener('visibilitychange', ()=>{
+  const s = callAud; if(!s) return;
+  if(document.hidden){ s.resume = !s.a.paused && !s.a.ended; try{ s.a.pause(); }catch(e){} }
+  else if(s.resume){ s.resume = false; try{ const p = s.a.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+});
+window.addEventListener('pagehide', stopCallAudio);
+
 function playCall(){
+  if(!cur || cur.done || cur.n!==3) return;
+  const vo = CALL_VOICE[cur.vi];
+  if(!vo || VAR[3][cur.vi] !== cur.v || typeof Audio === 'undefined') return playCallTTS();
+  playRecorded(cur.v, vo);
+}
+function playRecorded(v, vo){
+  stopSpeech();                                    // يوقف أي تسجيل أو نطق سابق قبل البدء
+  const my = ++callToken, tr = $('#tr');
+  tr.innerHTML = ''; $('#otpBox').classList.remove('show');
+  $('#playZone').innerHTML = `<div class="viz" id="viz">${'<i></i>'.repeat(28)}</div><div class="lbl">🔊 المتصل يتحدث…</div><div class="pzbtns"><button class="btn btn-ghost btn-sm skipbtn" onclick="skipVoice()">⏭ تخطي الصوت</button></div>`;
+  const note = $('#snote'); if(note) note.textContent = '';
+  const av = $('#callAv'), bars = [...document.querySelectorAll('#viz i')];
+  if(!vo._e){ vo._e = []; for(let i=0;i<vo.env.length;i+=2) vo._e.push(parseInt(vo.env.substr(i,2),16)/99); }
+  const a = new Audio(); a.preload = 'auto'; a.src = vo.src;
+  const S = { a, raf:0, shown:0, started:false, resume:false, tv:0 };
+  callAud = S;
+  const live = ()=> callAud === S && my === callToken;
+
+  const showLine = idx=>{
+    tr.insertAdjacentHTML('beforeend', `<div class="line"><small>المتصل</small>${fl(v.lines[idx])}</div>`);
+    tr.scrollTop = tr.scrollHeight;
+    if(idx === v.lines.length-1){                  // رسالة الرمز تصل لحظة طلب الرمز
+      const s = $('#sms');
+      s.innerHTML = `<b>رسالة جديدة · ${v.sms.from}</b>${v.sms.body(cur.code)}`;
+      s.classList.add('show'); later(()=>s.classList.remove('show'), 5000);
+    }
+  };
+  const finish = ()=>{
+    if(!live()) return;
+    while(S.shown < vo.cue.length) showLine(S.shown++);
+    stopCallAudio();
+    if(av) av.classList.remove('speaking');
+    $('#playZone').innerHTML = '<button class="btn btn-ghost" onclick="playCall()">🔊 أعد الاستماع</button>';
+    $('#otpBox').classList.add('show');
+  };
+  const fallback = why=>{                          // التسجيل غير متاح: نطق المتصفح القديم بدل الصمت
+    if(!live()) return;
+    stopCallAudio(); playCallTTS();
+    const n = $('#snote'); if(n) n.textContent = 'ℹ تعذّر تحميل التسجيل الصوتي؛ استُخدم صوت المتصفح بدلاً منه.';
+  };
+  const frame = ()=>{
+    if(!live()) return;
+    const t = a.currentTime;
+    while(S.shown < vo.cue.length && t >= vo.cue[S.shown][0] - CALL_LEAD) showLine(S.shown++);
+    if(av) av.classList.toggle('speaking', !a.paused && vo.cue.some(c => t >= c[0]-CALL_LEAD && t <= c[1]+0.08));
+    const now = performance.now();
+    if(now - S.tv > 50){                           // تحديث الموجة 20 مرة/ث من غلاف الصوت الفعلي
+      S.tv = now;
+      const k = Math.min(vo._e.length-1, Math.floor(t/0.05)), lv = a.paused ? 0 : vo._e[k] || 0;
+      bars.forEach((b,i)=>{
+        const mid = 1 - Math.abs(i-(bars.length-1)/2)/(bars.length/2);
+        const wob = 0.65 + 0.35*Math.abs(Math.sin(t*9 + i*1.7));
+        b.style.height = (6 + lv*38*(0.3+mid*0.7)*wob) + 'px';
+      });
+    }
+    S.raf = requestAnimationFrame(frame);
+  };
+  a.onplaying = ()=>{ S.started = true; };
+  a.onended = finish;
+  a.onerror = ()=>{ if(!S.started) fallback('error'); else finish(); };
+  later(()=>{ if(live() && !S.started) fallback('timeout'); }, 4000);   // حارس: لم يبدأ التشغيل
+  S.raf = requestAnimationFrame(frame);
+  try{
+    const p = a.play();
+    if(p && p.catch) p.catch(err=>{
+      if(!live()) return;
+      if(err && err.name === 'NotAllowedError') skipVoice();   // منع تشغيل تلقائي: أظهر النص ولا تعلق المستخدم
+      else fallback('play');
+    });
+  }catch(e){ fallback('throw'); }
+}
+
+/* نطق المتصفح (TTS): احتياطي فقط إذا تعذّر تحميل التسجيل الصوتي */
+function playCallTTS(){
   if(!cur || cur.done || cur.n!==3) return;
   const v = cur.v, tr = $('#tr');
   loadVoices();
@@ -4768,6 +4885,217 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
   $('again').addEventListener('click', () => { $('done').hidden = true; form.hidden = false; started = Date.now(); $('name').focus(); });
   send.disabled = false;
 
+})();
+</script>
+<style>
+#view-recover{max-width:860px;margin:0 auto}
+.rv-chips,.rv-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rv-chips button,.rv-tags span{background:var(--glass);border:1px solid var(--glass-b);border-radius:99px;padding:6px 13px;font-size:14px}
+.rv-chips button[aria-pressed=true]{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,156,.3)}
+.rv-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.rv-box h3{margin-bottom:8px;font-size:17px}
+.rv-box ul{padding-inline-start:20px}
+.rv-sev{border-inline-start:6px solid var(--amber)}.rv-sev.h{border-color:var(--red)}
+.rv-step{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px solid var(--line);cursor:pointer}
+.rv-step i{font-style:normal;font-weight:800;min-width:28px;height:28px;border-radius:8px;background:var(--panel2);text-align:center}
+.rv-step.u{background:rgba(255,56,96,.09)}.rv-step.u i{background:var(--red);color:#fff}
+.rv-step input{margin-inline-start:auto;width:20px;height:20px;flex:none;accent-color:var(--neon-dim)}
+.rv-step:has(:checked) span{text-decoration:line-through;opacity:.6}
+.rv-link{display:block;padding:10px 12px;margin-top:8px;border:1px solid var(--cyan);border-radius:10px;color:var(--text);text-decoration:none}
+.rv-link small{display:block;color:var(--muted);direction:ltr;text-align:right;overflow-wrap:anywhere}
+.rv-warn{border-color:var(--red)}
+.rv-go{margin:0 16px 12px}
+</style>
+<script>
+(function(){
+const L={
+ wa:['مركز مساعدة واتساب: استعادة الحساب','https://faq.whatsapp.com/1131652977717250/'],
+ g:['Google: تأمين حساب مخترق','https://support.google.com/accounts/answer/6294825?hl=ar'],
+ ms:['Microsoft: استعادة حساب مخترق','https://support.microsoft.com/help/24ca907d-bcdf-a44b-4656-47f0cd89c245'],
+ ap:['Apple: إذا اختُرق حسابك','https://support.apple.com/102560'],
+ ig:['Instagram: الحساب المخترق','https://www.instagram.com/hacked/'],
+ nca:['الهيئة الوطنية للأمن السيبراني: حملة التوعية','https://nca.gov.sa/ar/cyber-awareness/awareness-campaigns/campaign-2026/'],
+ sama:['ساما تهتم: شكاوى عملاء البنوك','https://www.samacares.sa'],
+ sms:['هيئة الاتصالات: أرسل رسالة الاحتيال إلى 330330','https://www.cst.gov.sa/en/knowledge-center/user-awareness/SMS-fraud'],
+ pol:['جهات الإبلاغ عن الاحتيال (الأمن العام)','https://www.cst.gov.sa/en/services/spam-reports'],
+ fam:['الموارد البشرية: بلاغات العنف الأسري 1919','https://www.hrsd.gov.sa/ministry-services/services/%D8%A7%D9%84%D8%A5%D8%A8%D9%84%D8%A7%D8%BA-%D8%B9%D9%86-%D8%A7%D9%84%D8%B9%D9%86%D9%81-%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D9%8A']
+};
+/* الخطوات التي تبدأ بـ ! عاجلة */
+const G={
+wa:{t:'💬 حساب واتساب',h:1,sev:'عالية: من يملك حسابك يستطيع انتحال شخصيتك أمام جهات اتصالك.',what:'حصل شخص آخر على رمز التسجيل وفتح حسابك على جهازه.',risk:'المجموعات، الرسائل الجديدة، وثقة جهات اتصالك.',k:['استعادة حساب','إبلاغ'],
+ s:['!سجّل الدخول في واتساب برقمك وأدخل رمز SMS المكوّن من 6 أرقام؛ هذا يُخرج الطرف الآخر.','!إذا طُلب رمز تحقق بخطوتين لا تعرفه، فقد فعّله المخترق: انتظر 7 أيام ثم أعد المحاولة (أو أعد ضبطه عبر بريد الاسترداد إن كنت أضفته).','!حذّر جهات اتصالك عبر وسيلة أخرى من أي طلب مال أو رموز.','من «الأجهزة المرتبطة» سجّل الخروج من كل جهاز لا تعرفه.','فعّل التحقق بخطوتين وأضف بريد استرداد.'],
+ ev:'لقطات للرسائل المرسلة باسمك، ورقم المحتال، ووقت الحادثة.',p:'لا تشارك رمز التسجيل أو PIN مع أي أحد.',n:'استعادة الحساب تحتاج شريحة رقمك. ما أُرسل للمخترق لا يمكن سحبه.',l:['wa','pol']},
+mail:{t:'📧 البريد الإلكتروني',h:1,sev:'عالية: البريد مفتاح استعادة بقية حساباتك.',what:'أدخلت كلمة مرورك في صفحة مزيفة أو دخل غيرك إلى بريدك.',risk:'رسائلك وملفاتك، وأي حساب يُستعاد عبر هذا البريد.',k:['استعادة حساب','إبلاغ'],
+ s:['!غيّر كلمة المرور من الموقع الرسمي، وإن تعذّر الدخول فابدأ الاسترداد من رابط مزوّدك أدناه.','!سجّل الخروج من الجلسات والأجهزة غير المعروفة.','راجع هاتف وبريد الاسترداد.','احذف قواعد إعادة التوجيه والردود التلقائية والتطبيقات المشبوهة.','فعّل المصادقة الثنائية.','غيّر كلمات مرور البنك والشبكات المرتبطة بهذا البريد.','إن كان بريد عمل فأبلغ قسم الأمن أو IT فوراً.'],
+ ev:'الرسالة الأصلية كما هي، رابط الصفحة، وتنبيهات تسجيل الدخول.',p:'افتح المواقع بكتابة عنوانها بنفسك.',n:'قد تفشل الاستعادة إذا لم يتمكن المزوّد من التحقق من ملكيتك.',l:['g','ms','ap','nca']},
+social:{t:'📱 التواصل الاجتماعي',h:1,sev:'عالية إذا تغيّر البريد أو الهاتف؛ متوسطة إن كنت ما زلت تتحكم بالحساب.',what:'وصل غيرك إلى حسابك الاجتماعي.',risk:'رسائلك الخاصة وصورك ومتابعوك.',k:['استعادة حساب','إبلاغ'],
+ s:['!لإنستغرام ابدأ من instagram.com/hacked، ولغيره استخدم مركز المساعدة داخل التطبيق.','!ابحث في بريدك عن تنبيه تغيير البيانات من المنصة واتبع رابط التأمين بعد التأكد من المرسل.','غيّر كلمة المرور وأمّن البريد والهاتف المرتبطين.','أنهِ الجلسات واحذف التطبيقات المرتبطة غير المعروفة.','فعّل المصادقة الثنائية وحذّر متابعيك.'],
+ ev:'لقطات للمنشورات والرسائل غير المصرح بها واسم الحساب ورابطه.',p:'لا تدفع لمن يدّعي استعادة الحسابات.',n:'استعادة الحساب ليست مضمونة.',l:['ig','pol']},
+bank:{t:'🏦 البنك والمال',h:1,sev:'عالية: كل دقيقة قد تعني عملية جديدة. متوسطة إن فتحت الرابط فقط ولم تُدخل أو تحمّل شيئاً.',what:'تعرّضت لمحتال يطلب بيانات بطاقتك أو رمز OTP أو تحويلاً.',risk:'رصيدك وبطاقاتك ودخولك المصرفي.',k:['استرداد مالي','إبلاغ'],
+ s:['!اتصل ببنكك فوراً على الرقم المطبوع على بطاقتك أو في تطبيقه الرسمي.','!اطلب إيقاف البطاقة أو الخدمة المتأثرة.','!أبلغ عن العمليات غير المصرح بها واطلب التحقيق ورقم مرجع.','قدّم بلاغاً للأمن العام (كلنا أمن أو أقرب مركز شرطة).','أرسل رسالة الاحتيال إلى 330330.','إن لم يُعالج البنك شكواك فصعّدها إلى «ساما تهتم».','غيّر كلمة مرور الخدمات المصرفية من جهاز موثوق.'],
+ ev:'إيصالات العمليات وأرقامها، الرسائل، رقم المتصل، ووقت المكالمة.',p:'أنهِ المكالمة واتصل بالبنك بنفسك. لا تشارك OTP أبداً.',n:'استرداد المال المحوّل غير مضمون.',l:['sms','pol','sama']},
+mal:{t:'🦠 البرمجيات الخبيثة',h:1,sev:'عالية إذا شغّلت الملف؛ منخفضة إن حمّلته ولم تفتحه (احذفه وافحص الجهاز).',what:'شغّلت ملفاً قد يمنح المهاجم وصولاً إلى جهازك.',risk:'ملفاتك وكلمات مرورك وجلسات المتصفح.',k:['استرداد الجهاز','استرداد البيانات'],
+ s:['!افصل الجهاز عن الإنترنت (Wi-Fi والكابل).','!لا تفتح الملف مرة أخرى ولا تُدخل أي كلمة مرور على هذا الجهاز.','من جهاز نظيف غيّر كلمات المرور وأنهِ الجلسات.','أجرِ فحصاً كاملاً ببرنامج حماية موثوق ومحدّث (مثل Microsoft Defender)؛ قد تحتاج اتصالاً قصيراً لتحديثه.','اعزل أو احذف ما يكتشفه البرنامج.','إذا استمرت الأعراض فاستعن بمختص، وقد يلزم إعادة تثبيت النظام.','استرجع ملفاتك من نسخة احتياطية سبقت الإصابة.'],
+ ev:'اسم الملف ومصدره ونتيجة الفحص. لا ترسل الملف لأحد.',p:'حمّل من المتاجر والمواقع الرسمية فقط وحدّث النظام.',n:'الملفات المشفّرة أو المسروقة قد لا تُستعاد.',l:['ms','g','nca']},
+usb:{t:'🔌 فلاشة مجهولة',h:1,sev:'عالية: قد تنفّذ الفلاشة أوامر بمجرد توصيلها.',what:'وصلت فلاشة لا تعرف مصدرها بجهازك.',risk:'الجهاز وملفاته والشبكة المتصل بها.',k:['استرداد الجهاز','إبلاغ'],
+ s:['!أزل الفلاشة ولا تفتح أي ملف منها.','!افصل الجهاز عن الشبكة.','!في العمل: أبلغ قسم الأمن وسلّمهم الفلاشة.','أجرِ فحصاً أمنياً كاملاً.','راقب البرامج والنوافذ والحسابات الجديدة غير المعروفة.','عند أي مؤشر إصابة غيّر كلمات المرور من جهاز نظيف.'],
+ ev:'مكان وجود الفلاشة ووقت توصيلها.',p:'لا توصل أي جهاز تخزين مجهول.',n:'الفحص النظيف لا يضمن سلامة الجهاز تماماً.',l:['ms','nca']},
+pass:{t:'🔑 سرقة كلمات المرور',h:1,sev:'عالية: الكلمة المسروقة تُجرَّب على مواقع أخرى.',what:'وصلت كلمة مرورك إلى برنامج أو شخص غير مصرح له.',risk:'كل حساب يستخدم الكلمة نفسها أو المحفوظ في المتصفح.',k:['استعادة حساب','استرداد الجهاز'],
+ s:['!إن شككت ببرنامج خبيث فاستخدم جهازاً نظيفاً.','!غيّر كلمة المرور المتأثرة، ابدأ بالبريد ثم البنك.','!غيّرها في كل موقع أعدت استخدامها فيه.','أنهِ الجلسات النشطة.','فعّل المصادقة الثنائية.','راجع مدير كلمات المرور بحثاً عن دخول غير معروف.','افحص الجهاز المتأثر.'],
+ ev:'تنبيهات الدخول وأوقاتها والمواقع المتأثرة.',p:'كلمة مرور فريدة لكل حساب، ومدير كلمات مرور.',n:'تغيير الكلمة لا يمحو ما نُسخ بالفعل.',l:['g','ms','ap','nca']},
+osint:{t:'🕵️ انكشاف المعلومات',h:0,sev:'متوسطة؛ وتصبح عالية مع انتحال أو ابتزاز.',what:'جُمعت معلومات عنك من حسابات عامة ومترابطة.',risk:'تخمين كلمات المرور وأسئلة الأمان، ورسائل احتيال مخصصة.',k:['استعادة حساب','إبلاغ'],
+ s:['!عند الابتزاز: لا تدفع، ولا ترسل شيئاً، واحفظ الأدلة وأبلغ الأمن العام.','ابحث عن اسمك وحساباتك وراجع ما يظهر للعامة.','أخفِ تاريخ الميلاد والهاتف والموقع.','غيّر كلمات المرور المبنية على معلوماتك وفعّل المصادقة الثنائية.','أبلغ المنصة عن أي حساب ينتحل شخصيتك.'],
+ ev:'روابط الحسابات المنتحلة ولقطات الرسائل والتواريخ.',p:'لا تربط حساباتك علناً.',n:'ما نُسخ من الإنترنت قد لا يمكن حذفه.',l:['pol','ig','g']},
+child:{t:'🧸 حماية الأطفال',h:1,sev:'عالية. وإن كان الطفل في خطر مباشر فاتصلوا بالطوارئ 911.',what:'تواصل شخص مشبوه مع طفل أو طلب صوراً أو بيانات أو سرية.',risk:'سلامة الطفل وخصوصيته وحسابه.',k:['إبلاغ','استعادة حساب'],
+ s:['!طمئن الطفل: ليس ذنبه، وإخباره لك تصرّف صحيح.','!أوقفوا الرد ولا ترسلوا مالاً أو صوراً.','!وثّقوا المحادثة ثم احظروا الحساب وأبلغوا عنه داخل اللعبة.','أبلغوا الأمن العام (كلنا أمن أو مركز الشرطة)، وللإيذاء الأسري 1919.','غيّروا كلمة المرور وفعّلوا الرقابة الأبوية وإعدادات الخصوصية.'],
+ ev:'اسم المستخدم والرسائل والتواريخ. لا تعيدوا نشر أي صور للطفل أو تمريرها.',p:'حوار مفتوح دون لوم، ولا أسرار مع الغرباء.',n:'المحتوى المرسل قد يصعب استرجاعه، لكن الإبلاغ المبكر يحمي الطفل.',l:['pol','fam']}
+};
+const MAP={1:['bank','wa','mal'],2:['mail','pass'],3:['bank'],4:['mal','pass'],5:['usb','mal'],6:['pass','mail'],8:['osint','social','mail'],9:['child']};
+let done={}, from=null;
+try{ done=JSON.parse(localStorage.getItem('pg_recover'))||{}; }catch(e){}
+const keep=()=>{ try{ localStorage.setItem('pg_recover',JSON.stringify(done)); }catch(e){} };
+const root=document.getElementById('view-recover');
+function draw(k){
+  const g=G[k], keys=from?MAP[from]:Object.keys(G), d=done[k]||(done[k]=[]);
+  const box=(h,b,c='')=>`<div class="rv-box ${c}"><h3>${h}</h3>${b}</div>`;
+  const count=()=>`${d.filter(Boolean).length} من ${g.s.length}`;
+  root.innerHTML=`<button class="btn btn-ghost" data-back>→ ${from?'العودة إلى نتيجة السيناريو':'العودة للوحة التحكم'}</button>
+  <h1>🚑 دليل التعافي والاستجابة</h1><p>تعليمات لحادثة حقيقية. PhishGuard لا يصل إلى حساباتك ولا يطلب أي بيانات.</p>
+  <div class="rv-chips">${keys.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${G[x].t}</button>`).join('')}</div>
+  ${box(`${g.h?'🔴':'🟠'} الخطورة: ${g.sev}`,`<p><b>ماذا حدث؟</b> ${g.what}</p><p><b>ما المعرّض للخطر؟</b> ${g.risk}</p><div class="rv-tags">${g.k.map(x=>`<span>${x}</span>`).join('')}</div>`,'rv-sev '+(g.h?'h':''))}
+  ${box(`✅ خطواتك بالترتيب <small id="rvN">(${count()})</small>`,g.s.map((s,i)=>`<label class="rv-step ${s[0]==='!'?'u':''}"><i>${i+1}</i><span>${s.replace(/^!/,'')}</span><input type="checkbox" data-i="${i}" ${d[i]?'checked':''}></label>`).join(''))}
+  ${box('🔗 الروابط الرسمية',g.l.map(x=>`<a class="rv-link" href="${L[x][1]}" target="_blank" rel="noopener noreferrer">↗ ${L[x][0]}<small>${new URL(L[x][1]).hostname}</small></a>`).join(''))}
+  ${box('🗂️ احفظ الأدلة',`<p>${g.ev}</p>`)}${box('🛡️ الوقاية',`<p>${g.p}</p>`)}
+  ${box('⚠️ بصراحة',`<p>${g.n}</p><p><b>لا تشارك كلمات المرور أو رموز التحقق مع أي شخص، ولا تستخدم خدمات استرداد غير رسمية.</b></p>`,'rv-warn')}`;
+  root.onchange=e=>{ d[e.target.dataset.i]=e.target.checked; keep(); document.getElementById('rvN').textContent=`(${count()})`; };
+  root.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.k) draw(b.dataset.k); else if(from) showView('scenario'); else goHome(true); };
+}
+window.openRecover=n=>{ clearTimers(); stopHack(); closeOverlay(); closeWelcome(); closeVideo(); from=n||null; draw(n?MAP[n][0]:'wa'); showView('recover'); };
+window.PG_RV={G,L};
+window.clearRecover=()=>{ done={}; keep(); };
+/* زر الاسترجاع في نافذة الاختراق وفي نهاية محاكاة الملف: يجهّز بطاقة النتيجة أولاً ليعمل زر العودة */
+window.recoverFrom=(n,p)=>{ toCard(n,'fail',p); showView('scenario'); openRecover(n); };
+const recBtn=(n,p)=>`<button class="btn btn-neon" style="display:block;margin:12px auto 0" onclick="recoverFrom(${n},${p||0})">🚑 كيف أسترجع حسابي وأحمي نفسي؟</button>`;
+const alertFn=showAlert;
+showAlert=function(o){ alertFn(o); document.getElementById('alert').insertAdjacentHTML('beforeend',recBtn(o.n,o.penalty)); };
+const hackEnd=finishHack;
+finishHack=function(){ hackEnd(); if(hackCtx) document.getElementById('hEnd').insertAdjacentHTML('beforeend',recBtn(hackCtx.n,hackCtx.penalty)); };
+/* زر الدليل داخل بطاقة الفشل، دون تعديل منطق البطاقة الأصلي */
+const card=toCard;
+toCard=function(n,kind,amount){ card(n,kind,amount);
+  if(kind==='fail') document.querySelector('#scenarioRoot .acard .hd').insertAdjacentHTML('afterend',`<button class="btn btn-red rv-go" style="margin-top:14px" onclick="openRecover(${n})">🚑 وقعت فيها فعلاً؟ افتح دليل التعافي</button>`); };
+})();
+</script>
+<style>
+.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.em-card{display:flex;gap:10px;align-items:center;text-align:start;background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;padding:13px;font-size:15px;transition:transform .2s,border-color .2s}
+.em-card:hover{transform:translateY(-2px);border-color:var(--c)}
+.em-card i{font-style:normal;font-size:24px}.em-card small{display:block;color:var(--c);font-weight:700}
+.em-search{width:100%;padding:12px 14px;margin:12px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
+.em-hero{border:1px solid var(--red);border-radius:16px;padding:18px;background:linear-gradient(135deg,rgba(255,56,96,.12),transparent)}
+</style>
+<script>
+(function(){
+const {G,L}=window.PG_RV;
+Object.assign(L,{
+ kol:['تطبيق «كلنا أمن» (الأمن العام)','https://apps.apple.com/us/app/-/id1085635249'],
+ ios:['Apple: إذا سُرق iPhone','https://support.apple.com/120837'],
+ and:['Android: فقدان الهاتف أو سرقته','https://android.com/intl/en_uk/articles/what-to-do-if-your-phone-is-lost-or-stolen/']});
+G.phone={s:['بلّغ مشغّل الاتصالات لإيقاف الشريحة واستخراج بديلة.','غيّر كلمة مرور البريد وحسابك السحابي.','أبلغ البنك لإيقاف المحافظ وتطبيقه على الهاتف.','قدّم بلاغاً بالسرقة.'],ev:'الرقم التسلسلي وIMEI ووقت ومكان الفقد.',p:'فعّل خدمة تحديد موقع الجهاز وقفل الشاشة.',n:'استرجاع الهاتف أو بياناته غير مضمون؛ المسح لا يمكن التراجع عنه.',l:['ios','and','kol']};
+G.wifi={s:['غيّر من اتصال موثوق أي كلمة مرور أدخلتها أثناء الاتصال.','راجع جلسات حساباتك.','حدّث النظام والمتصفح.','احذف أي شهادة أو ملف تعريف طلبت الشبكة تثبيته.'],ev:'اسم الشبكة ومكانها ووقت الاتصال.',p:'تجنّب العمليات البنكية على الشبكات العامة واستخدم بيانات الجوال.',n:'الاتصال وحده لا يعني بالضرورة أنك اختُرقت.',l:['nca']};
+G.black={s:['أخبر شخصاً تثق به.','راجع خصوصية حساباتك وأمّنها.','تابع بلاغك ولا تتفاوض.'],ev:'كامل المحادثة، اسم الحساب ورابطه، أرقام الاتصال، وأي طلب دفع.',p:'لا ترسل صوراً أو بيانات حساسة لمن لا تثق به.',n:'أنت الضحية. الإبلاغ المبكر أفضل من محاولة إرضاء المبتز.',l:['kol','pol']};
+const DONT={
+ acc:'لا تشارك رمز التحقق|لا تدفع لمن يعرض استرجاع الحساب|لا تعد استخدام كلمة المرور القديمة',
+ money:'لا تحوّل مالاً إضافياً «لاسترداد» المبلغ|لا تشارك OTP مع أي متصل|لا تحذف الرسائل أو الإيصالات',
+ dev:'لا تفتح الملف أو الفلاشة مجدداً|لا تُدخل كلمات مرور على الجهاز المشتبه|لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة',
+ black:'لا تدفع|لا ترسل صوراً أو بيانات|لا تحذف المحادثة|لا تنشر اتهامات علنية'};
+const CATS={a:'🔐 الحسابات والهوية',p:'🎣 التصيد والهندسة الاجتماعية',d:'💻 الأجهزة والبرمجيات',f:'💳 الأمان المالي',o:'👨‍👩‍👧 العائلة وحالات أخرى'};
+const SEV=[['منخفضة','#00c97a'],['متوسطة','#e09a00'],['عالية','#ff6b35'],['حرجة','#ff3860']];
+/* id, قسم, أيقونة, عنوان, خطورة, دليل أساسي, DONT, سيناريو توعوي, ما حدث, أول 5 دقائق, كلمات بحث */
+const I=[
+['hack','a','🔓','تم اختراق حسابي',2,'social','acc',2,'فقدت السيطرة على أحد حساباتك أو تغيّرت بياناته.','ابدأ الاسترداد من الموقع الرسمي للخدمة|أمّن البريد المرتبط به أولاً|أنهِ الجلسات غير المعروفة|حذّر من يتابعك','مخترق تهكير انستقرام سناب'],
+['wa','a','💬','سُرق حساب واتساب',2,'wa','acc',1,'سجّل شخص آخر رقمك في واتساب على جهازه.','أعد تسجيل رقمك وأدخل رمز SMS|إن طُلب PIN لا تعرفه فانتظر 7 أيام|حذّر جهات اتصالك بوسيلة أخرى','واتس وتساب انسرق'],
+['mail','a','📧','اختُرق بريدي الإلكتروني',3,'mail','acc',2,'وصل غيرك إلى بريدك، وهو مفتاح استعادة بقية حساباتك.','غيّر كلمة المرور أو ابدأ الاسترداد|أخرج الأجهزة غير المعروفة|احذف قواعد التوجيه المشبوهة|راجع هاتف وبريد الاسترداد','ايميل جيميل اوتلوك'],
+['fake','a','🎭','شخص ينتحل شخصيتي',1,'osint','black',8,'حساب يستخدم اسمك أو صورك.','وثّق الحساب ورابطه|أبلغ المنصة عن انتحال الشخصية|نبّه معارفك ألا يحوّلوا مالاً أو يرسلوا رموزاً|قدّم بلاغاً إن وقع ضرر أو احتيال','انتحال حساب مزيف وهمي'],
+['leak','a','📂','تسرّبت معلوماتي الشخصية',1,'osint','acc',8,'بياناتك متاحة لمن لا ينبغي له.','حدّد ما الذي تسرّب|إن شمل كلمة مرور فغيّرها فوراً|إن شمل بيانات بنكية فاتصل بالبنك|توقّع رسائل احتيال تذكر بياناتك','تسريب بيانات هوية'],
+['pwd','a','🔑','انكشفت كلمة مروري',2,'pass','acc',6,'كلمة مرورك معروفة لغيرك.','غيّرها من الموقع الرسمي|غيّرها في كل موقع تكررت فيه|فعّل المصادقة الثنائية|أنهِ الجلسات','باسورد الرقم السري تسريب'],
+['access','a','👤','دخول غير مصرح إلى حسابي',2,'pass','acc',6,'ظهر تنبيه دخول أو نشاط لم تقم به.','افتح الحساب من التطبيق الرسمي لا من رابط التنبيه|أخرج الأجهزة غير المعروفة|غيّر كلمة المرور|فعّل المصادقة الثنائية','تسجيل دخول جهاز غريب'],
+['link','p','🔗','ضغطت رابط تصيّد',1,'mal','dev',1,'فتحت رابطاً مشبوهاً. الخطر يعتمد على ما فعلته بعده.','أغلق الصفحة|لا تُدخل أي بيانات|إن أدخلت كلمة مرور أو بطاقة فانتقل لدليلها فوراً|إن نزل ملف فلا تفتحه','رابط رسالة فتحت'],
+['otp','p','🔢','شاركت رمز OTP أو التحقق',3,'bank','money',3,'قد يُتم المحتال دخولاً أو عملية باسمك خلال دقائق.','إن كان رمزاً بنكياً فاتصل بالبنك الآن|إن كان رمز واتساب فأعد تسجيل رقمك|إن كان لحساب آخر فغيّر كلمة المرور وأنهِ الجلسات','رمز تفعيل كود'],
+['site','p','🌐','أدخلت كلمة مروري في موقع مزيف',3,'pass','acc',2,'وصلت كلمة المرور إلى المهاجم.','افتح الموقع الحقيقي بكتابة عنوانه|غيّر كلمة المرور حالاً|غيّرها حيث تكررت|أنهِ الجلسات وفعّل المصادقة الثنائية','صفحة مزورة تسجيل دخول'],
+['sus','p','✉️','وصلتني رسالة مشبوهة',0,'bank','money',2,'استلمت رسالة ولم تتفاعل معها بعد.','لا تضغط ولا ترد|تحقق من الجهة عبر قناتها الرسمية|أرسل رسائل الاحتيال النصية إلى 330330|احظر المرسل','ايميل sms مشبوه'],
+['black','p','⛓️','أتعرض للابتزاز أو التهديد',3,'black','black',9,'شخص يهددك بنشر معلومات أو صور أو بإيذائك.','إن كان الخطر على سلامتك فاتصل بالطوارئ 911|لا تدفع ولا ترسل شيئاً|احفظ الأدلة قبل الحظر|أبلغ عبر «كلنا أمن» أو مركز الشرطة','ابتزاز تهديد صور فضيحة'],
+['file','d','📥','حمّلت ملفاً مشبوهاً',2,'mal','dev',4,'ملف من مصدر غير موثوق على جهازك.','لا تفتحه|إن فتحته فافصل الإنترنت|افحص الجهاز|إن لم تفتحه فاحذفه','برنامج تنزيل ملف'],
+['phone','d','📱','سُرق هاتفي',3,'phone','acc',6,'هاتفك بما فيه من حسابات في يد غيرك.','ضعه في وضع الفقدان من جهاز آخر|أوقف الشريحة|أبلغ البنك|لا تذهب لاستعادته بنفسك','جوال ضاع سرقة'],
+['usb','d','🔌','وصلت فلاشة مجهولة',2,'usb','dev',5,'جهاز تخزين غير معروف وُصل بجهازك.','أزل الفلاشة|افصل الشبكة|لا تفتح أي ملف منها|في العمل أبلغ IT','usb ذاكرة'],
+['virus','d','🦠','أشك ببرمجية خبيثة في جهازي',2,'mal','dev',4,'سلوك غريب: نوافذ أو برامج لا تعرفها أو تنبيهات.','افصل الإنترنت|توقف عن إدخال كلمات المرور|شغّل فحصاً كاملاً','فيروس بطء اختراق الجهاز'],
+['wifi','d','📶','اتصلت بشبكة Wi-Fi مشبوهة',1,'wifi','dev',1,'اتصلت بشبكة قد يراقبها غيرك.','افصل الاتصال واحذف الشبكة|استخدم بيانات الجوال|غيّر أي كلمة مرور أدخلتها','واي فاي شبكة عامة'],
+['sent','f','💸','حوّلت مالاً لمحتال',3,'bank','money',3,'أرسلت مبلغاً إلى جهة احتيالية.','اتصل بالبنك فوراً واطلب إيقاف أو تتبّع الحوالة|أوقف أي تحويل آخر|احصل على رقم مرجعي|قدّم بلاغاً للأمن العام','تحويل نصب احتيال فلوس'],
+['card','f','💳','سُرقت بيانات بطاقتي',3,'bank','money',3,'بيانات بطاقتك لدى غيرك.','أوقف البطاقة من تطبيق البنك|اتصل بالبنك|راجع العمليات الأخيرة|اطلب بطاقة جديدة','مدى فيزا بطاقة'],
+['txn','f','🧾','عملية بنكية لا أعرفها',3,'bank','money',3,'ظهرت عملية لم تنفّذها.','اتصل بالبنك فوراً|أوقف البطاقة أو الخدمة|اعترض على العملية واطلب رقماً مرجعياً','خصم سحب حسابي'],
+['family','o','👪','اختُرق حساب أحد أفراد العائلة',2,'social','acc',2,'حساب قريب لك تحت سيطرة غيره.','تواصل معه هاتفياً لا عبر الحساب المخترق|لا تنفّذ طلبات مال من الحساب|ساعده على الاسترداد من جهازه دون أخذ رموزه|نبّه بقية العائلة','اهل ابوي امي اخوي'],
+['child','o','🧸','طفل يتعرض لمضايقة أو تواصل مشبوه',3,'child','black',9,'شخص يضايق طفلاً أو يطلب منه صوراً أو سرية.','إن كان في خطر مباشر فاتصلوا 911|طمئنوه دون لوم|وثّقوا ثم احظروا|أبلغوا الأمن العام أو 1919','اطفال ابني بنتي تنمر تحرش لعبة'],
+['idk','o','❓','لا أعرف ما حدث وأشك بهجوم',1,'mal','dev',4,'لاحظت شيئاً غير طبيعي ولا تعرف سببه.','دوّن ما لاحظته ووقته|لا تحذف شيئاً|إن كان المال متأثراً فاتصل بالبنك|إن كان الجهاز يتصرف بغرابة فافصله عن الإنترنت','غير متأكد مشكلة']
+].map(a=>Object.fromEntries('id cat ic t sev base dont sc what first kw'.split(' ').map((k,i)=>[k,a[i]])));
+const Q=[['💳 مالي أو بطاقتي',[['حوّلت مالاً بنفسي','sent'],['ظهرت عملية لا أعرفها','txn'],['أعطيت بيانات البطاقة','card'],['شاركت رمز تحقق','otp']]],
+['🔐 حساب',[['واتساب','wa'],['البريد','mail'],['حساب آخر لا أستطيع دخوله','hack'],['تنبيه دخول وما زلت أستطيع الدخول','access']]],
+['💻 جهاز',[['الهاتف مفقود أو مسروق','phone'],['فتحت أو حمّلت ملفاً','file'],['وصلت فلاشة','usb'],['يتصرف بغرابة','virus']]],
+['✉️ رسالة أو رابط',[['لم أتفاعل معها','sus'],['ضغطت الرابط فقط','link'],['أدخلت كلمة المرور','site']]],
+['🆘 شخص يهدد أو يضايق',[['يهددني','black'],['يتواصل مع طفل','child'],['ينتحل شخصيتي','fake']]],
+['❓ لا أعرف',[['أرشدني','idk']]]];
+const root=document.getElementById('view-recover');
+let st={}; try{ st=JSON.parse(localStorage.getItem('pg_em'))||{}; }catch(e){}
+const keep=()=>{ try{ localStorage.setItem('pg_em',JSON.stringify(st)); }catch(e){} };
+const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const card=x=>`<button class="em-card" data-id="${x.id}" style="--c:${SEV[x.sev][1]}"><i>${x.ic}</i><span>${x.t}<small>${SEV[x.sev][0]}</small></span></button>`;
+const box=(h,b,c='')=>`<div class="rv-box ${c}"><h3>${h}</h3>${b}</div>`;
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const note='<p class="rv-box">ℹ️ PhishGuard يقدّم إرشاداً توعوياً ولا يغني عن الدعم الفني الرسمي أو البنك أو جهات الطوارئ. لا نطلب كلمات مرور أو رموزاً أو بيانات بنكية.</p>';
+function list(q){
+  const w=norm(q).split(/\s+/).filter(Boolean);
+  const m=I.filter(x=>{const h=norm(x.t+' '+x.what+' '+x.kw); return w.every(t=>h.includes(t));});
+  return Object.entries(CATS).map(([k,n])=>{const a=m.filter(x=>x.cat===k); return a.length?`<h2 class="sec-title">${n}</h2><div class="em-grid">${a.map(card).join('')}</div>`:'';}).join('')||'<p class="rv-box">لا توجد نتيجة. جرّب كلمة أخرى أو استخدم «ماذا أفعل؟».</p>';
+}
+function home(){
+  root.innerHTML=`<div class="em-hero"><h1>🚨 مركز الطوارئ السيبراني</h1><p>هل تعرضت لمشكلة أمنية؟ لا تقلق، اختر ما حدث لك وسنرشدك خطوة بخطوة للتعامل مع الموقف.</p>
+  <button class="btn btn-red" data-q="-1">🧭 ماذا أفعل؟ لست متأكداً</button></div><div id="emQ"></div>
+  <input class="em-search" id="emS" type="search" placeholder="ابحث: واتساب، ابتزاز، بطاقة، فيروس…" aria-label="ابحث في أدلة الطوارئ"><div id="emL">${list('')}</div>${note}`;
+  root.querySelector('#emS').oninput=e=>root.querySelector('#emL').innerHTML=list(e.target.value);
+}
+function ask(i){
+  const opts=i<0?Q.map((q,n)=>`<button class="btn btn-ghost" data-q="${n}">${q[0]}</button>`):Q[i][1].map(o=>`<button class="btn btn-ghost" data-id="${o[1]}">${o[0]}</button>`);
+  root.querySelector('#emQ').innerHTML=box(i<0?'ما الذي تأثر؟':'أي وصف أقرب لحالتك؟',`<div class="rv-tags">${opts.join('')}</div>`);
+}
+function guide(id){
+  const x=I.find(v=>v.id===id), g=G[x.base], s=st[id]||(st[id]={s:[],r:[]});
+  const first=x.first.split('|'), rest=g.s.filter(v=>v[0]!=='!'), n=first.length+rest.length;
+  const count=()=>`${s.s.filter(Boolean).length} من ${n}`;
+  const step=(t,i,u)=>`<label class="rv-step ${u?'u':''}"><i>${i+1}</i><span>${t}</span><input type="checkbox" data-s="${i}" ${s.s[i]?'checked':''}></label>`;
+  const links=[...new Set([...g.l,...(x.cat==='f'?['sama']:[]),...(['fake','black','sent','phone','hack'].includes(id)?['kol']:[])])];
+  const rel=I.filter(v=>v.id!==id&&(v.base===x.base||v.cat===x.cat)).sort((a,b)=>(b.base===x.base)-(a.base===x.base)).slice(0,3);
+  root.innerHTML=`<button class="btn btn-ghost" data-home>→ مركز الطوارئ</button><h1>${x.ic} ${x.t}</h1>
+  ${box(`مستوى الخطورة: <span style="color:${SEV[x.sev][1]}">${SEV[x.sev][0]}</span>`,`<p>${x.what}</p>`)}
+  ${box('⏱️ أول 5 دقائق',first.map((t,i)=>step(t,i,1)).join(''),'rv-warn')}
+  ${box('🧩 خطوات التعافي',rest.map((t,i)=>step(t,i+first.length)).join(''))}
+  <p>التقدم: <b id="emN">${count()}</b></p>
+  ${box('🔗 المساعدة الرسمية',links.map(k=>`<a class="rv-link" href="${L[k][1]}" target="_blank" rel="noopener noreferrer">↗ ${L[k][0]}<small>${new URL(L[k][1]).hostname}</small></a>`).join(''))}
+  ${box('⛔ لا تفعل',ul(DONT[x.dont].split('|')))}${box('🗂️ احفظ الأدلة',`<p>${g.ev}${x.base==='mail'?' وترويسة الرسالة (Headers).':''}</p>`)}
+  ${box('🛡️ بعد التعافي',`<p>${g.p}</p><p>${g.n}</p>`)}
+  ${box('📋 حالة التعافي',['أمّنت الحساب أو الجهاز','استعدت الوصول','تواصلت مع البنك أو الجهة المختصة','أكملت الفحوصات الأمنية'].map((t,i)=>`<label class="rv-step"><b>${t}</b><input type="checkbox" data-r="${i}" ${s.r[i]?'checked':''}></label>`).join('')+'<p><small>هذه علامات تضعها بنفسك (ما ينطبق منها). إكمالها لا يعني أن الحادثة انتهت.</small></p><button class="btn btn-ghost" data-clear>مسح تقدّم هذا الدليل</button>')}
+  ${box('🔁 حالات مشابهة',`<div class="em-grid">${rel.map(card).join('')}</div>`)}
+  <button class="btn btn-neon" data-sc="${x.sc}">🎓 افهم الهجوم: جرّب السيناريو التوعوي</button>${note}`;
+  root.onchange=e=>{const d=e.target.dataset; if(d.s!==undefined){s.s[d.s]=e.target.checked; root.querySelector('#emN').textContent=count();} else if(d.r!==undefined) s.r[d.r]=e.target.checked; else return; keep();};
+  root.dataset.g=id;
+  window.scrollTo({top:0});
+}
+window.openEmergency=()=>{ clearTimers(); stopHack(); cur=null; closeOverlay(); closeWelcome(); closeVideo(); root.onchange=null; home(); root.onclick=click; showView('recover'); };
+function click(e){
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.id) guide(d.id); else if(d.q!==undefined) ask(+d.q); else if('home' in d){ root.onchange=null; home(); }
+  else if('clear' in d){ delete st[root.dataset.g]; keep(); guide(root.dataset.g); } else if(d.sc) startScenario(+d.sc);
+}
+/* دليل السيناريو الفاشل يستبدل معالج النقر، وأي فتح للمركز يعيده */
 })();
 </script>
 </body>
