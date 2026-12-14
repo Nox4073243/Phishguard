@@ -2839,7 +2839,7 @@ TERM[5] = [
 const BREACH = {
  1:{sim:'phish',icon:'☠️',title:'تم اختراق جهازك!',text:'ضغطت على رابط التصيد، فقد تُسرق بياناتك وكلمات مرورك المحفوظة. كان يجب عليك التوقف وفحص الرقم والرابط أولاً.'},
  2:{sim:'phish',icon:'🔓',title:'تم سرقة بيانات دخولك!',text:'أدخلت كلمة المرور في صفحة مزيفة، وأصبح المهاجم يتحكم ببريدك ويراسل زملاءك باسمك.'},
- 4:{icon:'☠️',title:'تم اختراق جهازك!',text:'<b>تم سرقة جميع الملفات وكلمات المرور.</b> شغّلت ملفاً خبيثاً منحه المهاجم تحكماً كاملاً بجهازك.',
+ 4:{sim:'file',icon:'☠️',title:'تم اختراق جهازك!',text:'<b>تم سرقة جميع الملفات وكلمات المرور.</b> شغّلت ملفاً خبيثاً منحه المهاجم تحكماً كاملاً بجهازك.',
     extra:'<div class="txs"><div><span>📁 المستندات والملفات الشخصية</span><b>3,412 ملف</b></div><div><span>🔑 كلمات المرور المحفوظة</span><b>187 كلمة</b></div><div><span>📸 الصور والفيديوهات</span><b>9,204 ملف</b></div></div>'}
  ,5:{sim:'usb',icon:'🔌',title:'تم اختراق جهازك بمجرد شبك الفلاشة!',text:'تم تنفيذ الملف الخبيث تلقائياً عبر <b>Autorun</b> دون أن تضغط على أي شيء، وبدأ المهاجم بسحب ملفاتك.',
     extra:'<div class="txs"><div><span>📁 ملفات الدرجات والمستندات</span><b>1,208 ملف</b></div><div><span>🔑 كلمات مرور محفوظة</span><b>94 كلمة</b></div></div>'},
@@ -3355,7 +3355,6 @@ function failScenario(n){
   addLog('fail', LOGT.fail[n] + (cur.practice ? ' (تدريب)' : ''));
   checkBadges();
   if(n === 6){ runCredDump('fail', penalty); return; }
-  if(n === 4){ openHack('file', true, {n:4, penalty}); return; }
   const ov = $('#overlay'); ov.classList.add('show');
   $('#alert').classList.remove('show');
   if(n === 3){ showVishingBreach(penalty); return; }
