@@ -1149,6 +1149,33 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 }
 /* خمسة تبويبات على الهاتف دون صف إضافي */
 @media(max-width:560px){.tabs{gap:4px}.tab{padding:5px 9px;font-size:12.5px}}
+/* hack view: wide dual screen */
+.dual{width:min(1500px,96vw);margin-inline:calc(50% - min(750px,48vw));grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hbody,.vscr{height:500px;flex:none}
+.hbody{font-size:14.5px;gap:5px}.hbody>*{flex:none}.tl{unicode-bidi:plaintext}.tl.cmd b{color:#ff6b85}.tl.dim{color:#cfd8d4}.tl.warn{color:#ffb020}
+.dual .term-bar,.vmon-bar{font-size:13px;gap:8px;align-items:center}.scrname{font:700 16px var(--font);direction:rtl}
+.dual.hit .hterm,.dual.hit .vmon{outline:3px solid var(--amber);outline-offset:-3px}
+.hlink{grid-column:1/-1;order:-2;text-align:center;font-weight:700;color:var(--cyan);border:1px dashed rgba(0,229,255,.4);border-radius:10px;padding:5px}
+.dual.hit .hlink{color:#1a1000;background:var(--amber)}
+.vscr{background:linear-gradient(135deg,#0a4a8f,#1673c9 55%,#0b2f66)}
+.vlayer{font-size:14px}.vwin{border-radius:8px;animation:none;direction:rtl}
+.vwin-bar{justify-content:space-between;direction:ltr;background:#f3f3f3;font-size:13px}.vwin-bar em{font-style:normal}
+.vwin-body{font-size:14px}.vurl{font-size:13px}.vlist div{padding:9px 8px;border-bottom:1px solid #e4e8ec}
+.vlist .sel{background:#cfe3ff}.vlist .warnrow{background:#fff1cc}.vlist .badrow{background:#ffd6dc}
+.vlink{color:#0b63ce;display:inline-block}.vfield{border:1px solid #b9c2cc;border-radius:5px;padding:6px;margin:6px 0;direction:ltr}
+.vsite.bank{background:#0b4a7a}.vgame{background:#101338;color:#fff;text-align:center;padding:50px 0;font-size:30px}
+.vtoast{animation:none;font-size:13.5px;min-width:45%}.vtoast.low{top:auto;bottom:52px}.vtoast.bad{border:2px solid #ff3860}
+.vnote{animation:none;width:92%;bottom:6px;font-size:13.5px}
+.vstate{position:absolute;left:8px;bottom:5px;z-index:8;padding:2px 10px;border-radius:5px;font:700 12px var(--font);direction:rtl;background:#0d7a45;color:#fff}
+.vstate.s1{background:#ffb020;color:#1a1000}.vstate.s2{background:#d61f45}
+.vtask{justify-content:center}.vtask span:last-child{margin-inline-start:auto}
+#vCurs{position:absolute;left:85%;top:80%;z-index:20;pointer-events:none}
+#vCurs.click::after{content:'';position:absolute;left:-12px;top:-12px;width:24px;height:24px;border:3px solid #ffb020;border-radius:50%}
+@media(max-width:900px){.dual{grid-template-columns:minmax(0,1fr)}.vmon{order:-1}.hbody{height:340px}.vscr{height:460px}.vicons{display:none}.vwin{left:3%!important;width:94%!important}}
+.vlayer .vwin{z-index:2}.dual .hterm::after{display:none}
+@media(max-width:560px){.topbar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;min-width:0;scrollbar-width:none;justify-content:flex-start}.topbar .tab{flex:none}}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1341,12 +1368,13 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
       </div>
     </div>
     <div class="dual" id="hDual">
+      <div class="hlink" id="hLink"></div>
       <div class="hterm" id="hackBox">
-        <div class="term-bar"><span id="hHost">attacker@kali:~#</span><span class="rdot">● ATTACKER</span></div>
+        <div class="term-bar"><span class="scrname">جهاز المهاجم</span><span id="hHost">attacker@kali:~#</span><span class="rdot">● ATTACKER</span></div>
         <div class="hbody" id="hBody"></div>
       </div>
       <div class="vmon" id="vMon">
-        <div class="vmon-bar"><span>🖥️ VICTIM-PC · Windows</span><span>CAM<i class="vled" id="vLed"></i></span></div>
+        <div class="vmon-bar"><span class="scrname">جهاز الضحية</span><span>VICTIM-PC · Windows</span><span>CAM<i class="vled" id="vLed"></i></span></div>
         <div class="vscr" id="vScr">
           <div class="vicons">
             <div class="vic" style="--i:0"><span>📄</span>Documents</div>
@@ -1354,7 +1382,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
             <div class="vic" style="--i:2"><span>🔑</span>Passwords</div>
             <div class="vic" style="--i:3"><span>📁</span>Work</div>
           </div>
-          <div class="vlayer" id="vLayer"></div>
+          <div class="vlayer" id="vLayer"></div><div id="vCurs"><svg width="24" height="27" viewBox="0 0 20 22"><path d="M2 1l14 10-6 1.5L7.5 20z" fill="#fff" stroke="#000"/></svg></div><div class="vstate" id="vState"></div>
           <div class="vtask"><span>⊞</span><span>🌐</span><span>📁</span><span class="vt-sp"></span><span>📶</span><span>9:41</span></div>
         </div>
       </div>
@@ -1590,7 +1618,7 @@ const W = [
  { n:'فرص عمل عن بُعد', av:'💼', num:'+966 56 555 0190',
    nf:['رقم جوال مجهول','الشركات الجادة تراسلك عبر بريدها الرسمي وقنواتها الموثّقة.'],
    msgs:['مرحباً 👋 وصلنا ملفك الوظيفي وتم قبولك مبدئياً!',
-     'وظيفة عن بعد [[sal|راتب غير منطقي|راتب خيالي لعمل بسيط علامة نصب كلاسيكية.|براتب 900 ريال يومياً]] بدون خبرة، ساعتان فقط! سجّل الآن:<br>{{link}}<br><br>[[fee|رسوم تسجيل|الشركات الحقيقية لا تطلب منك دفع مال للتوظيف.|رسوم التسجيل 150 ريال تُسترد مع أول راتب]]'],
+     'وظيفة عن بُعد [[sal|راتب غير منطقي|راتب خيالي لعمل بسيط علامة نصب كلاسيكية.|براتب 900 ريال يومياً]] بدون خبرة، ساعتان فقط! سجّل الآن:<br>{{link}}<br><br>[[fee|رسوم تسجيل|الشركات الحقيقية لا تطلب منك دفع مال للتوظيف.|رسوم التسجيل 150 ريال تُسترد مع أول راتب]]'],
    url:'http://remote-jobs-gulf.xyz/apply',
    signs:[['💰','راتب خيالي بدون خبرة','العروض المبالغ فيها تجذب الضحايا.'],['🧾','رسوم لقاء التوظيف','لا يُطلب منك دفع شيء مقابل وظيفة حقيقية.'],['📱','تواصل من رقم مجهول','لم تتقدم لهذه الشركة، فكيف وصلك قبول؟'],['🔗','نموذج تسجيل على نطاق غريب','قد يسرق هويتك وبياناتك البنكية.']],
    psy:'يستغلون حاجتك للدخل وحماسك للفرصة، فيبدو الراتب الخيالي وكأنه حظ لا يتكرر.',
@@ -1599,7 +1627,7 @@ const W = [
  { n:'بوابة المخالفات الإلكترونية', av:'🚓', num:'+966 54 555 0177',
    nf:['رقم جوال شخصي','الجهات الحكومية ترسل إشعاراتها من معرّفات رسمية، لا من جوال شخصي على واتساب.'],
    msgs:['إشعار مخالفة مرورية رقم 7731904',
-     'تم رصد مخالفة مرورية على مركبتك بقيمة 300 ريال. [[urg|تهديد بمضاعفة الغرامة|الاستعجال لدفع غرامة خدعة شائعة.|سدد خلال 24 ساعة لتفادي مضاعفة الغرامة]]<br>{{link}}<br><br>[[ask|دفع عبر رابط خارجي|الجهات الرسمية توجّهك لمنصتها المعروفة فقط.|الدفع بالبطاقة عبر الرابط أعلاه]]'],
+     'تم رصد مخالفة مرورية على مركبتك بقيمة 300 ريال. [[urg|تهديد بمضاعفة الغرامة|الاستعجال لدفع غرامة خدعة شائعة.|سدّد خلال 24 ساعة لتفادي مضاعفة الغرامة]]<br>{{link}}<br><br>[[ask|دفع عبر رابط خارجي|الجهات الرسمية توجّهك لمنصتها المعروفة فقط.|الدفع بالبطاقة عبر الرابط أعلاه]]'],
    url:'http://traffic-fines-pay.cc/inquiry',
    signs:[['🚓','جهة رسمية على جوال شخصي','الجهات الحكومية لا ترسل مخالفات من رقم جوال شخصي عبر واتساب.'],['⏰','تهديد بمضاعفة الغرامة','وسيلة لإجبارك على الدفع دون تحقق.'],['🔍','لم تتحقق من المخالفة','استعلم عبر التطبيق أو الموقع الحكومي الرسمي بنفسك.'],['🔗','نطاق .cc غير حكومي','المواقع الحكومية لها نطاقات رسمية معروفة.']],
    psy:'يستغلون احترامك للسلطة والخوف من الغرامة المضاعفة، فتدفع بسرعة دون التأكد من وجود مخالفة.',
@@ -1614,9 +1642,9 @@ const E = [
    paras:['أجرينا ترقية أمنية لخوادم البريد. حسابك لم يُحدَّث بعد وسيتم <b>حذفه نهائياً</b> مع كل رسائلك ما لم تؤكد هويتك الآن.',
           '[[ask|طلب بيانات الدخول|فريق الدعم الحقيقي لا يطلب كلمة مرورك عبر رابط.|يرجى تسجيل الدخول وإدخال كلمة المرور الحالية لتأكيد الحساب.]]'],
    btn:'🔒 تسجيل الدخول وتفعيل الحساب', url:'https://login-m1crosoft-verify.top/auth?session=7f3a',
-   signs:[['✉️','نطاق المرسل غير رسمي','الاسم الظاهر «قسم IT» لكن النطاق company-helpdesk-secure.co لا يخص شركتك.'],['⏳','استعجال شديد','ساعتان وحذف نهائي عبارات ضغط نفسي.'],['👤','تحية عامة بلا اسمك','تدل على رسالة جماعية.'],['🔗','الرابط الحقيقي مختلف','مرّر المؤشر: الوجهة login-m1crosoft-verify.top وليست موقع شركتك (لاحظ الرقم 1 بدل i).'],['🔐','طلب كلمة المرور','لا يطلبها أي دعم فني حقيقي.']],
+   signs:[['✉️','نطاق المرسل غير رسمي','الاسم الظاهر «قسم تقنية المعلومات» لكن النطاق company-helpdesk-secure.co لا يخص شركتك.'],['⏳','استعجال شديد','ساعتان وحذف نهائي عبارات ضغط نفسي.'],['👤','تحية عامة بلا اسمك','تدل على رسالة جماعية.'],['🔗','الرابط الحقيقي مختلف','مرّر المؤشر: الوجهة login-m1crosoft-verify.top وليست موقع شركتك (لاحظ الرقم 1 بدل i).'],['🔐','طلب كلمة المرور','لا يطلبها أي دعم فني حقيقي.']],
    psy:'يستغلون خوفك من فقدان بياناتك وثقتك المسبقة بقسم تقنية المعلومات، فتطيع الطلب دون تحقق.',
-   tip:'مرّر المؤشر على الرابط قبل الضغط، وتحقق من أي طلب تسجيل دخول عبر اتصال مباشر بقسم IT.' },
+   tip:'مرّر المؤشر على الرابط قبل الضغط، وتحقق من أي طلب تسجيل دخول عبر اتصال مباشر بقسم تقنية المعلومات.' },
 
  { subj:'[[subj|موضوع إلزامي مع مهلة|الرسائل المهمة تُرسل عادة بوضوح ودون تهديد بالمهلة.|تحديث إلزامي: بيانات التأمين الطبي والراتب]]',
    name:'الموارد البشرية', addr:'hr-benefits@company-payroll-portal.net', ini:'HR', col:'#8a4fbf',
@@ -1660,6 +1688,14 @@ const E = [
 
 /* ---------- 3) المكالمات - Vishing (5 سيناريوهات) ---------- */
 const V = [
+ { cn:'الدعم الفني - شركة الأمان التقني', num:'+1 202 555 0191',
+   lines:['مرحباً، معك الدعم الفني، لاحظنا أن جهازك مصاب بفيروس خطير.',
+          '[[fear|تخويف تقني|شركات التقنية لا تتصل بك لتبلغك بإصابة جهازك.|بياناتك البنكية تُسرق الآن أثناء حديثنا.]]',
+          '[[otp|طلب رمز لا علاقة له بالفيروس|إزالة فيروس لا تحتاج رمز تحقق.|لتفعيل الحماية الفورية أعطني رمز التحقق الذي وصلك]]'],
+   sms:{from:'WALLET', body:c=>`رمز التحقق <b>${c}</b> لربط جهاز جديد بحسابك.`},
+   signs:[['🦠','اتصال غير مطلوب عن فيروس','لا تتصل شركات التقنية بالأفراد لتبلغهم بإصابات.'],['🔗','الرمز يربط جهاز المحتال','الرسالة تقول «ربط جهاز جديد بحسابك» أي أن الرمز لدخول المحتال.'],['😰','تخويف مستمر','لإبقائك على الخط وإرباكك.'],['🛑','الحل','أغلق المكالمة، ولا تثبّت أي برنامج.']],
+   psy:'يستغلون قلقك على بياناتك وثقتك بالمختصين التقنيين، فتتبع تعليماتهم خوفاً من الأسوأ.',
+   tip:'لا تعطِ رمزاً ولا تثبّت برنامجاً بطلب متصل؛ أغلق الخط وتواصل مع مختص موثوق بنفسك.' },
  { cn:'قسم مكافحة الاحتيال - بنك الأمان', num:'+966 11 555 0142',
    lines:['مرحباً، أنا من قسم مكافحة الاحتيال في البنك.',
           '[[alarm|خلق حالة طوارئ|المحتال يوهمك بخطر داهم ليمنعك من التفكير أو الاتصال بالبنك.|لاحظنا محاولة سحب مشبوهة من حسابك.]]',
@@ -1668,7 +1704,6 @@ const V = [
    signs:[['🎭','انتحال صفة البنك','رقم المتصل واسمه يمكن تزويرهما بسهولة (Caller ID Spoofing).'],['🔢','طلب رمز OTP','الرسالة نفسها تحذّرك من مشاركته؛ والبنك لا يطلبه أبداً.'],['🚨','خلق حالة طوارئ','«سحب مشبوه الآن» هدفه إرباكك.'],['📞','الحل','أنهِ المكالمة واتصل بالبنك من الرقم الرسمي على بطاقتك.']],
    psy:'يستغلون الخوف من فقدان المال، ونبرة موظف رسمي يتحدث بثقة وسرعة ليُشعرك أن الوقت ينفد.',
    tip:'أغلق المكالمة فوراً واتصل بالبنك من الرقم الرسمي؛ لا تشارك رمز التحقق مهما كانت الظروف.' },
-
  { cn:'خدمة المحفظة الرقمية', num:'+966 800 555 0188',
    lines:['السلام عليكم، معك المحفظة الرقمية للتحقق من حسابك.',
           '[[freeze|تهديد بتجميد الحساب|التهديد بالتجميد أسلوب ضغط شائع.|محفظتك ستُجمَّد خلال دقائق بسبب نشاط غير معتاد.]]',
@@ -1677,7 +1712,6 @@ const V = [
    signs:[['🧊','تهديد بتجميد المحفظة','لا تُجمَّد الحسابات بمكالمة تطلب رمزاً.'],['🔢','طلب رمز التفعيل','الرمز يفتح حسابك لهم، والرسالة مكتوب فيها ألا تعطيه لأحد.'],['📞','تحقق عبر التطبيق الرسمي','افتح تطبيق المحفظة بنفسك وراجع حالة الحساب.'],['🎭','الاسم على الشاشة مزوّر','المتصل يمكنه عرض أي اسم يريده.']],
    psy:'يستغلون خوفك من تعطّل حسابك واعتمادك عليه يومياً، فتعطي الرمز لتتجنب الإزعاج.',
    tip:'لا تشارك رمز التفعيل مع أحد؛ افتح تطبيق المحفظة بنفسك وتحقق من حالة الحساب.' },
-
  { cn:'مندوب شركة التوصيل', num:'+966 50 555 0133',
    lines:['مرحباً، أنا مندوب التوصيل أمام عنوانك الآن ولا أحد يفتح.',
           '[[urg|استعجال|المحتال يريدك أن تتصرف قبل أن تفكر.|الطرد قيمته عالية وسيعود للمستودع خلال خمس دقائق.]]',
@@ -1686,7 +1720,6 @@ const V = [
    signs:[['📦','طرد لم تطلبه','تحقق من طلباتك قبل أي تصرف.'],['📱','الرسالة تخالف كلامه','الرسالة تقول «تأكيد دفع 2,300 ر.س» وهو يقول «تأكيد تسليم»!'],['⏰','استعجال لمنع التفكير','خمس دقائق تعني أنه يريدك تتصرف الآن.'],['🛑','الحل','أنهِ المكالمة وتواصل مع شركة التوصيل من تطبيقها الرسمي.']],
    psy:'يستغلون إحساسك بالمسؤولية وضيق الوقت، فتجيب بسرعة دون تدقيق في محتوى الرسالة.',
    tip:'اقرأ رسالة الرمز قبل إعطائه؛ إن لم يتطابق ما يقوله المتصل مع ما فيها فأغلق الخط فوراً.' },
-
  { cn:'الجهات الأمنية - مكافحة الجرائم', num:'+966 11 555 0177',
    lines:['السلام عليكم، معك ضابط من إدارة مكافحة الجرائم المالية.',
           '[[intim|ترهيب بجهة رسمية|الجهات الرسمية لا تهدد بالاعتقال عبر مكالمة لأخذ رموز سرية.|حسابك مرتبط بقضية غسيل أموال وقد يتم القبض عليك.]]',
@@ -1694,16 +1727,7 @@ const V = [
    sms:{from:'BANK-ALAMAN', body:c=>`رمز التحقق <b>${c}</b> لتفويض تحويل 9,900 ر.س.`},
    signs:[['👮','انتحال صفة جهة أمنية','الشرطة لا تتصل بك لتطلب رمزاً بنكياً.'],['😨','ترهيب وتهديد بالسجن','الخوف الشديد يعطّل التفكير المنطقي.'],['🤫','طلب السرية','«بشكل سري» علامة نصب؛ المحتال لا يريدك أن تستشير أحداً.'],['🛑','الحل','أنهِ المكالمة وأبلغ الجهات الرسمية بنفسك.']],
    psy:'يستغلون خوفك من السلطة والعواقب القانونية، ويطلبون السرية ليعزلوك عمّن قد ينصحك.',
-   tip:'لا جهة رسمية تطلب رموزاً بالهاتف؛ أغلق الخط وتواصل مع الجهة عبر قنواتها الرسمية المعروفة.' },
-
- { cn:'الدعم الفني - شركة الأمان التقني', num:'+1 202 555 0191',
-   lines:['مرحباً، معك الدعم الفني، لاحظنا أن جهازك مصاب بفيروس خطير.',
-          '[[fear|تخويف تقني|شركات التقنية لا تتصل بك لتبلغك بإصابة جهازك.|بياناتك البنكية تُسرق الآن أثناء حديثنا.]]',
-          '[[otp|طلب رمز لا علاقة له بالفيروس|إزالة فيروس لا تحتاج رمز تحقق.|لتفعيل الحماية الفورية أعطني رمز التحقق الذي وصلك]]'],
-   sms:{from:'WALLET', body:c=>`رمز التحقق <b>${c}</b> لربط جهاز جديد بحسابك.`},
-   signs:[['🦠','اتصال غير مطلوب عن فيروس','لا تتصل شركات التقنية بالأفراد لتبلغهم بإصابات.'],['🔗','الرمز يربط جهاز المحتال','الرسالة تقول «ربط جهاز جديد بحسابك» أي أن الرمز لدخول المحتال.'],['😰','تخويف مستمر','لإبقائك على الخط وإرباكك.'],['🛑','الحل','أغلق المكالمة، ولا تثبّت أي برنامج.']],
-   psy:'يستغلون قلقك على بياناتك وثقتك بالمختصين التقنيين، فتتبع تعليماتهم خوفاً من الأسوأ.',
-   tip:'لا تعطِ رمزاً ولا تثبّت برنامجاً بطلب متصل؛ أغلق الخط وتواصل مع مختص موثوق بنفسك.' }
+   tip:'لا جهة رسمية تطلب رموزاً بالهاتف؛ أغلق الخط وتواصل مع الجهة عبر قنواتها الرسمية المعروفة.' }
 ];
 
 /* ---------- 4) الاختراق التقني Exploit (5 سيناريوهات) ---------- */
@@ -1819,7 +1843,7 @@ const VAR = {1:W, 2:E, 3:V, 4:X, 5:U, 6:C};
 const SC = {
   1:{ icon:'💬', tag:'SMISHING', title:'رسالة واتساب مشبوهة', desc:'رسائل مفاجئة من رقم غير معروف أو حساب مخترق تدّعي أنها من بنك أو شركة شحن أو جهة رسمية. هل ستضغط على الرابط؟',
       mission:'وصلتك رسالة على واتساب. افحصها جيداً (اضغط على الأجزاء المشبوهة) ثم قرر: اضغط الرابط، أو احظر المرسل وأبلغ عنه.' },
-  2:{ icon:'📧', tag:'PHISHING', title:'بريد إلكتروني مشبوه', desc:'بريد يبدو رسمياً من قسم IT أو الموارد البشرية أو المحاسبة يطلب منك فعل شيء الآن. افحص المرسل والرابط!',
+  2:{ icon:'📧', tag:'PHISHING', title:'بريد إلكتروني مشبوه', desc:'بريد يبدو رسمياً من قسم تقنية المعلومات أو الموارد البشرية أو المحاسبة يطلب منك فعل شيء الآن. افحص المرسل والرابط!',
       mission:'وصلك بريد إلكتروني. مرّر المؤشر على الزر لترى الرابط الحقيقي، واضغط على العناصر المشبوهة، ثم اتخذ قرارك.' },
   3:{ icon:'📞', tag:'VISHING', title:'مكالمة هاتفية (Vishing)', desc:'متصل يدّعي أنه من البنك أو الدعم أو جهة رسمية ويطلب رمز OTP بصوته! استمع جيداً وقرر.',
       mission:'مكالمة واردة! ارفع السماعة واضغط تشغيل المكالمة واستمع للمتصل، وانتبه للعبارات المشبوهة. القرار بيدك.' },
@@ -1833,7 +1857,7 @@ const CARDS = {
  2:{ failTitle:'وقعت في فخ التصيد عبر البريد (Phishing)', failText:'صفحة تسجيل الدخول المزيفة تسرق اسم المستخدم وكلمة المرور فور إدخالها.',
      okTitle:'أحسنت! اكتشفت رسالة التصيد', okText:'الإبلاغ عن البريد المشبوه لفريق الأمن يحمي زملاءك أيضاً.' },
  3:{ failTitle:'وقعت في فخ الاحتيال الصوتي (Vishing)', failText:'رمز OTP هو مفتاح حسابك. بمجرد إعطائه للمحتال يستطيع إتمام التحويلات باسمك.',
-     okTitle:'أحسنت! أنهيت المكالمة بالوقت المناسب', okText:'رفضك مشاركة الرمز أنقذ أموالك.' },
+     okTitle:'أحسنت! أنهيت المكالمة في الوقت المناسب', okText:'رفضك مشاركة الرمز أنقذ أموالك.' },
  4:{ failTitle:'شغّلت ملفاً خبيثاً (Exploit / Malware)', failText:'تشغيل ملف تنفيذي من مصدر مجهول يمنح المهاجم تحكماً بجهازك.',
      okTitle:'أحسنت! رفضت تحميل الملف المشبوه', okText:'التراجع عن التحميل وفحص المصدر حمى جهازك وبياناتك.' }
 };
@@ -2051,6 +2075,7 @@ $('#wModal').classList.add('show');
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   $('#view-'+id).classList.add('active');
+  setTimeout(()=>{ const t=document.querySelector('.tab.active'); if(t && innerWidth<=560) t.parentNode.scrollBy({left:t.getBoundingClientRect().left - t.parentNode.getBoundingClientRect().left - 40}); },0);
   $('#tabHack').classList.toggle('active', id==='hack');
   $('#tabDevice').classList.toggle('active', id==='device');
   $('#tabCases').classList.toggle('active', id==='cases');
@@ -2069,7 +2094,10 @@ function goHome(skipFinal){
 }
 
 /* ---------- اختيار سيناريو عشوائي بلا تكرار ---------- */
+let callFirstPlayed = false;   // لكل زيارة: لا يعتمد على أي سجل محفوظ
+const callFirstDone = ()=> callFirstPlayed;
 function pickVariant(n){
+  if(n===3 && !callFirstDone()){ S.hist[3] = [0]; save(); return 0; }   // أول مكالمة: الدعم الفني
   const L = VAR[n].length;
   let h = S.hist[n] || [];
   const all = [...Array(L).keys()];
@@ -2289,8 +2317,9 @@ function acceptCall(){
     <div class="transcript" id="tr"></div>
     <div class="snote" id="snote"></div>
     <div class="playzone" id="playZone">
-      <button class="playbtn" onclick="startCall(this)" title="تشغيل المكالمة">▶</button>
+      <button class="playbtn" onclick="playCall()" title="تشغيل المكالمة">▶</button>
       <div class="lbl">تشغيل المكالمة</div>
+      <div class="pzbtns"><button class="btn btn-ghost btn-sm skipbtn" onclick="skipVoice()">📄 قراءة النص (بدون صوت)</button></div>
     </div>
     <div class="otp-box" id="otpBox">
       <div class="smsline">📩 <b>${v.sms.from}</b><br>${v.sms.body(cur.code)}</div>
@@ -2305,24 +2334,24 @@ function acceptCall(){
 /* ---------- تسجيلات أصوات المتصلين (Recorded caller voices) ----------
    كل مكالمة = ملف MP3 واحد + وقت بدء ونهاية كل سطر من أسطرها الثلاثة (بالثواني).
    كل المزامنة (الفقاعة، رسالة SMS، حلقة الصورة الرمزية، موجة الصوت) تُقرأ من ساعة الملف audio.currentTime
-   فلا تنحرف عند الإيقاف أو الاستئناف. الفهرس يطابق ترتيب V: 1 البنك · 2 المحفظة · 3 التوصيل · 4 الجرائم المالية · 5 الدعم الفني.
+   فلا تنحرف عند الإيقاف أو الاستئناف. الفهرس يطابق ترتيب V: 1 الدعم الفني · 2 البنك · 3 المحفظة · 4 التوصيل · 5 الجرائم المالية.
    env = غلاف سعة الصوت كل 50ms (ثنائي الخانات سداسي عشري 00-63) لتحريك الموجة مع الصوت الحقيقي. */
 const CALL_VOICE = [
- /* 1 · البنك */
+ /* 1 · الدعم الفني */
+ { src:'audio/call5-technical-support.mp3', cue:[[0.07,5.17],[5.55,8.63],[8.96,12.98]],
+   env:'113a5f5d3a1d26272b17130a07030100000011355558543637353a2d3f5463534d381d1622271b110d0a040100000000134a63613c504e564963635d53505b60483c2d373b474b3e3425292d3a3722151931504d351c2221282736342e2217101919191e201e0f08040100000000094063636363634d3924233e4c4a4541422311233b545a523519181f2319262c24282d352423313f3c31261c12121d2b29261d1c2423312722110b10100c070200000000193543563d39244a5e63563f2a29426263636349311d1a111b2b35424d4e3f332717080100000a2a3938233a4f5f535763635d3f402e2710151d27201a1214141b253532292f2d3e352717120f0f06040303030100' },
+ /* 2 · البنك */
  { src:'audio/call1-bank.mp3', cue:[[0.06,3.20],[3.76,6.36],[6.89,12.16]],
    env:'1743636349221c1f1915110b0602010101001c46636363635e5245262b272b27394947362825374f4e3b291e1d1c1c1e1511121b283131271c1d2221241e1e0c07060503010101010101092f63636359615b576363573a333e5963594f3b2412162a29221314202a2d1f15111d364c48332524231e140f0f10181d1f130f0a080403020101010101031522284263636355485f51463b251b13182a312d170d1f251a0b06060117344331201f211d2331372d21150c030202071b375a54574c584c352f37473c231d2527191c2e40423f38271a191e26251d11203f594e4237302e31342d29292d261d1c1c3a4e54391b130e090603020100' },
- /* 2 · المحفظة الرقمية */
+ /* 3 · المحفظة الرقمية */
  { src:'audio/call2-wallet.mp3', cue:[[0.06,4.12],[4.56,8.60],[8.93,13.23]],
    env:'121b1e1b376363636363625a4c3720110c0e100d0804000000072963636348403d485b5a513e303c424d2d291d273425241f32414c55545347452d1f1a21323e313424252a3548382c222017171e2217100b0a020404040000001530423037475b573a351c2a2f312d2726323942464f5a49412f271b25315763635f45462c2724414e463827160a070a1b2239435a635251464b37282e4245332b323833435259493c33291b0f0b1318160c070302000003222c35263c4949403e463f505863635e4a2a221b1d1e151933454c453537353a332c312b23282e39221916201c1107163853533c22141c3e6363461d152f3d37292123445e5e3b211e1e21160e0b1315140e1112130d08020000' },
- /* 3 · مندوب التوصيل */
+ /* 4 · مندوب التوصيل */
  { src:'audio/call3-delivery.mp3', cue:[[0.07,4.58],[5.00,9.16],[9.58,12.92]],
    env:'0f3c63636334392f2817110a060402011f50636363635e624d5f626349281f273a3c2420385f62523639465053534d3d393b4746444435281c23231a1828414d4539291c0f0d142a4049483c372c25241f1f18130b0608090d0c0c0703010000000000132021173e63634f4236353a4e584e3d2e2c3a49473f45515b412e1c140e0a07040510191e283d4f48505f5e5c4c635a573e2a1524455f4e5754552c17222f48524c331a101b2c39302527303f3024151a19120a06050303000000053c565f293050636363635d564d3d2f31302e182e46523f27191b21231525404f4a322b3041514444404c3e2a1e29312b1b222a3a394640343434321f140e0a07040506060200' },
- /* 4 · الجرائم المالية */
+ /* 5 · الجرائم المالية */
  { src:'audio/call4-financial-crimes.mp3', cue:[[0.07,4.44],[4.84,9.42],[9.73,14.34]],
-   env:'0e192b3362636363634b564e4e321e0a0605040201000000000009375e63634e373a4249575f4542352b1216191813183c5a635e3d241211120b14282e252322301d1817191919243c463f2a161819181e27261a0d0a070706040100000000020b1d2a2e63636363382f3841472d2013283a48352227272e241d141d2a2d281c2f3029241c332c321f201d27252117121a2d3c38200e04020101000c20241b292e301c232118252d32262e28181f2f321e1f29323136332311050505060201000105284140223b5f635257594d48493a14050201022f56634035394b46545e634d373a3026111923433c332322242b313b383130232d3029212f424e3322171411355c63503f463f2f160e13232c2b262d2c24181c20232226362e230e0b090502010000' },
- /* 5 · الدعم الفني */
- { src:'audio/call5-technical-support.mp3', cue:[[0.07,5.17],[5.55,8.63],[8.96,12.98]],
-   env:'113a5f5d3a1d26272b17130a07030100000011355558543637353a2d3f5463534d381d1622271b110d0a040100000000134a63613c504e564963635d53505b60483c2d373b474b3e3425292d3a3722151931504d351c2221282736342e2217101919191e201e0f08040100000000094063636363634d3924233e4c4a4541422311233b545a523519181f2319262c24282d352423313f3c31261c12121d2b29261d1c2423312722110b10100c070200000000193543563d39244a5e63563f2a29426263636349311d1a111b2b35424d4e3f332717080100000a2a3938233a4f5f535763635d3f402e2710151d27201a1214141b253532292f2d3e352717120f0f06040303030100' }
+   env:'0e192b3362636363634b564e4e321e0a0605040201000000000009375e63634e373a4249575f4542352b1216191813183c5a635e3d241211120b14282e252322301d1817191919243c463f2a161819181e27261a0d0a070706040100000000020b1d2a2e63636363382f3841472d2013283a48352227272e241d141d2a2d281c2f3029241c332c321f201d27252117121a2d3c38200e04020101000c20241b292e301c232118252d32262e28181f2f321e1f29323136332311050505060201000105284140223b5f635257594d48493a14050201022f56634035394b46545e634d373a3026111923433c332322242b313b383130232d3029212f424e3322171411355c63503f463f2f160e13232c2b262d2c24181c20232226362e230e0b090502010000' }
 ];
 const CALL_LEAD = 0.05;            // تظهر الفقاعة قبل بدء النطق بـ 50ms
 let callAud = null;                // الجلسة الصوتية الحالية (واحدة فقط في أي وقت)
@@ -2341,32 +2370,14 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', stopCallAudio);
 
-/* زر ▶: يبدأ التسجيل بعد ثانية واحدة، مرة واحدة فقط مهما تكرر الضغط */
-function startCall(btn){
-  if(!cur || cur.done || cur.n!==3 || btn.disabled) return;
-  btn.disabled = true;
-  const v = cur.v, vo = CALL_VOICE[cur.vi], my = callToken;
-  let a = null;
-  if(vo && VAR[3][cur.vi] === v && typeof Audio !== 'undefined'){
-    /* iPhone يمنع تشغيل الصوت المؤجَّل ما لم يبدأ العنصر نفسه أثناء الضغطة: نشغّله صامتاً ثم نوقفه */
-    a = new Audio(); a.preload = 'auto'; a.src = vo.src; a.muted = true;
-    const p = a.play();
-    if(p && p.then) p.then(()=>{ if(a.muted){ a.pause(); a.currentTime = 0; } }).catch(()=>{});
-  }
-  later(()=>{
-    if(!cur || cur.done || cur.v !== v || my !== callToken || !btn.isConnected) return;
-    if(!a) return playCall();
-    a.pause(); try{ a.currentTime = 0; }catch(e){} a.muted = false;
-    playRecorded(v, vo, a);
-  }, 1000);
-}
 function playCall(){
   if(!cur || cur.done || cur.n!==3) return;
+  if(cur.vi===0 && !callFirstDone()){ callFirstPlayed = true; }
   const vo = CALL_VOICE[cur.vi];
   if(!vo || VAR[3][cur.vi] !== cur.v || typeof Audio === 'undefined') return playCallTTS();
   playRecorded(cur.v, vo);
 }
-function playRecorded(v, vo, ready){
+function playRecorded(v, vo){
   stopSpeech();                                    // يوقف أي تسجيل أو نطق سابق قبل البدء
   const my = ++callToken, tr = $('#tr');
   tr.innerHTML = ''; $('#otpBox').classList.remove('show');
@@ -2374,7 +2385,7 @@ function playRecorded(v, vo, ready){
   const note = $('#snote'); if(note) note.textContent = '';
   const av = $('#callAv'), bars = [...document.querySelectorAll('#viz i')];
   if(!vo._e){ vo._e = []; for(let i=0;i<vo.env.length;i+=2) vo._e.push(parseInt(vo.env.substr(i,2),16)/99); }
-  const a = ready || new Audio(); if(!ready){ a.preload = 'auto'; a.src = vo.src; }
+  const a = new Audio(); a.preload = 'auto'; a.src = vo.src;
   const S = { a, raf:0, shown:0, started:false, resume:false, tv:0 };
   callAud = S;
   const live = ()=> callAud === S && my === callToken;
@@ -2712,6 +2723,7 @@ function credFinish(){
 
 /* ---------- Vishing: تخطي الصوت / قراءة النص ---------- */
 function skipVoice(){
+  if(cur && cur.n===3 && cur.vi===0 && !callFirstDone()){ callFirstPlayed = true; }
   if(!cur || cur.done || cur.n!==3) return;
   const tr = $('#tr'); if(!tr) return;
   callToken++; stopSpeech(); stopViz();
@@ -3551,7 +3563,7 @@ const HSC = {
      lines:[hc('session1> download Documents.zip customers.db'), hb('Downloading Documents.zip...'), hb('Downloading customers.db...'), hl('[+] Sensitive data exfiltrated','err')],
      vo:'يبدأ المهاجم بسحب قواعد البيانات والملفات الحساسة.',
      def:'🛡️ شفّر قواعد البيانات، وفعّل تنبيهات النقل غير المعتاد للبيانات.' },
-   { short:'السيطرة الكاملة', t:'التحكم عن بعد', exp:'يتحكم المهاجم بالفأرة ولوحة المفاتيح ويشغّل الكاميرا.', led:true, ok:true, okTxt:'FULL CONTROL',
+   { short:'السيطرة الكاملة', t:'التحكم عن بُعد', exp:'يتحكم المهاجم بالفأرة ولوحة المفاتيح ويشغّل الكاميرا.', led:true, ok:true, okTxt:'FULL CONTROL',
      scene:()=> vwin('left:6%;top:14%;width:46%;animation-delay:.3s','C:\\ cmd','<div class="vcmd ltr"><div class="cl" style="--w:15ch;--d:.6s">C:\\&gt; whoami</div><div class="cl" style="--w:18ch;--d:1.4s;color:#7dff9e">victim-pc\\admin</div></div>')
        + vcur('15%','80%','75%','60%','.2s','2.4s') + vnote('🖱️ المؤشر يتحرك وحده! المهاجم يتحكم بالجهاز','1s')
        + S_cam('left:56%;top:6%;width:40%;animation-delay:.6s'),
@@ -3596,7 +3608,7 @@ function hLater(fn,ms){ const t = setTimeout(fn, ms); hTimers.push(t); return t;
 function sLater(fn,ms){ const t = setTimeout(fn, ms); hStepTimers.push(t); return t; }
 function sEvery(fn,ms){ const t = setInterval(fn, ms); hStepTimers.push(t); return t; }
 function clearStepTimers(){
-  hStepTimers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); hStepTimers = []; tQueue = []; tBusy = false;
+  hStepTimers.forEach(t=>{ clearTimeout(t); clearInterval(t); }); hStepTimers = []; 
   const x = $('#xfer'); if(x) x.innerHTML = '';
   const bx = $('#hackBox'); if(bx) bx.classList.remove('recv');
 }
@@ -3612,16 +3624,9 @@ function renderHMode(){
     return `<button class="hm ${k===hKey?'on':''}" onclick="selectHack('${k}')" aria-pressed="${k===hKey}"><span class="hmi">${s.ic}</span><span><b>${s.name}</b><small>${s.desc}</small></span></button>`;
   }).join('');
 }
-/* الخطوات التي بدأ سرد وصفها، فيبقى وصفها ظاهراً حتى «إعادة» أو تغيير المحاكاة */
-const hShown = new Set();
-function revealStep(i){
-  hShown.add(i);
-  const el = document.querySelectorAll('#hSteps .hs span')[i];
-  if(el) el.style.visibility = '';
-}
 function renderHSteps(active){
   const sc = HSC[hKey];
-  $('#hSteps').innerHTML = sc.steps.map((s,i)=>`<button class="hs ${i<active?'done':i===active?'on':''}" onclick="hackGo(${i})" aria-label="الخطوة ${i+1}"><b>${i<active?'✓':i+1}</b><div><strong>${s.short}</strong><span${hShown.has(i) ? '' : ' style="visibility:hidden"'}>${s.exp}</span></div></button>`).join('');
+  $('#hSteps').innerHTML = sc.steps.map((s,i)=>`<button class="hs ${i<active?'done':i===active?'on':''}" onclick="hackGo(${i})" aria-label="الخطوة ${i+1}"><b>${i<active?'✓':i+1}</b><div><strong>${s.short}</strong><span>${s.exp}</span></div></button>`).join('');
 }
 function renderVictim(s){
   const scr = $('#vScr');
@@ -3664,29 +3669,6 @@ function rebuildTerm(i){
   for(let k=0;k<i;k++){ stepHeader(k); sc.steps[k].lines.forEach(ln=>tline(ln.c, fullTxt(ln))); }
   stepHeader(i);
 }
-let tQueue = [], tBusy = false;
-function typeLines(list){ tQueue.push(...list); if(!tBusy) typeNext(); }
-function typeNext(){
-  const ln = tQueue.shift(), my = hRun;
-  if(!ln){ tBusy = false; return; }
-  tBusy = true;
-  const d = tline(ln.c, ''), done = (id, wait)=>{ clearInterval(id); sLater(()=>{ if(my===hRun) typeNext(); }, wait); };
-  if(ln.bar){
-    let p = 0;
-    const id = sEvery(()=>{
-      p = Math.min(100, p + 8 + Math.floor(Math.random()*10));
-      d.textContent = barTxt(ln.t, p); $('#hBody').scrollTop = 1e6;
-      if(p >= 100) done(id, 150);
-    }, 90);
-  } else {
-    let n = 0; const per = ln.cmd ? 3 : 6;
-    const id = sEvery(()=>{
-      n += per; d.textContent = ln.t.slice(0, n); $('#hBody').scrollTop = 1e6;
-      if(n >= ln.t.length) done(id, 170);
-    }, 30);
-  }
-}
-
 /* ---------- المؤثرات السينمائية ---------- */
 function hFlash(txt){
   const f = $('#hFlash'); if(!f) return;
@@ -3746,71 +3728,102 @@ const fileScene = () => HSC.file.steps[0].scene();
 const own = k => i => HSC[k].steps[i].scene();
 const sP = own('phish'), sU = own('usb'), sV = own('vuln');
 
-const VIS = {
- phish:{
-  '0.vo.0': { scene:()=> bankMsg() + vcur('88%','78%','40%','24%','1s','1.2s') + vclk('40%','24%','2.3s'), lines:[0,2] },
-  '0.vo.1': { add:fakeBrowser, lines:[1], at:[[2.6,{note:'🎭 صفحة صنعها المهاجم'}]] },
-  '0.exp.0':{ scene:()=> fakeBrowser(), at:[[2.8,{add:bankMsg, note:'📨 الرابط يُرسل إلى الضحية'}]] },
-  '1.exp.0':{ scene:()=> loadWin('🌐 Browser',`<div class="spin"></div><b>إدخال البيانات / تحميل الملف…</b>${vbar(3)}`), lines:[hl('[*] Victim submitted data...','dim')],
-              at:[[3.4,{shake:true, note:'🕳️ استغلال ثغرة في المتصفح', lines:[hl('[*] Exploiting browser vulnerability...','warn')]}]] },
-  '2.exp.0':{ scene:()=> calm('📝 تقرير_المبيعات.docx'), lines:[0], at:[[1.2,{lines:[1], flash:'ACCESS GRANTED', note:'🔁 اتصال عكسي للتحكم بالجهاز'}]] },
-  '3.exp.0':{ scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1,2] },
-  '4.exp.0':{ scene:()=> sP(4), led:true, lines:[0,1,2,3], at:[[1.2,{flash:'FULL CONTROL'}]] },
-  '1.vo.0': { scene:()=> sP(1), lines:[0] },
-  '1.vo.1': { note:'☣️ برنامج خبيث داخل «التحديث»', lines:[1], at:[[2.8,{note:'🛡️ محاولة تجاوز مضاد الفيروسات', lines:[2]}]] },
-  '2.vo.0': { scene:()=> calm('📝 تقرير_المبيعات.docx'), lines:[0,1], at:[[1.2,{flash:'ACCESS GRANTED'}]] },
-  '2.vo.1': { note:'😌 الضحية لا يرى أي شيء غريب…', lines:[2,3], at:[[2.6,{note:'🕶️ …لكن المهاجم داخل جهازه'}]] },
-  '3.vo.0': { scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1] },
-  '3.vo.1': { note:'📌 الملفات الأصلية ما زالت موجودة', lines:[2] },
-  '4.vo.0': { scene:()=> sP(4), led:true, lines:[0,1,2,3], at:[[1.5,{flash:'FULL CONTROL'}]] },
-  '4.vo.1': { note:'🖱️ كل هذا بدأ بنقرة واحدة', add:()=> vclk('50%','45%','.3s') }
- },
- usb:{
-  '0.vo.0': { scene:()=> usbDrop('🧑 فلاشة أمام المكتب…'), lines:[0], at:[[3.2,{add:()=>usbToast, note:'🔌 الفضول دفعه لتوصيلها', lines:[2]}]] },
-  '0.vo.1': { note:'⏳ حيلة قديمة وما زالت فعّالة' },
-  '0.exp.0':{ scene:()=> usbDrop('🎯 فلاشة مفخخة أمام مبنى الشركة'), lines:[0,1], at:[[3.8,{note:'⏳ المهاجم ينتظر أن يوصّلها أحدهم'}]] },
-  '1.exp.0':{ scene:()=> sU(1), lines:[0], at:[[3.2,{lines:[1]}]] },
-  '2.exp.0':{ scene:()=> calm('📊 Budget_2026.xlsx'), lines:[0,1], at:[[1.5,{flash:'ACCESS GRANTED', note:'🔁 اتصال من الداخل إلى المهاجم'}],[4,{note:'🧱 الجدار الناري تم تجاوزه'}]] },
-  '3.exp.0':{ scene:()=> steal('Documents.zip · 2,870 ملف'), steal:true, lines:[0,1,2] },
-  '4.exp.0':{ scene:()=> sU(4), led:true, lines:[0,1,2], at:[[1.2,{flash:'FULL CONTROL'}]] },
-  '4.vo.1.again': { note:'🔌 كل هذا من فلاشة واحدة' },
-  '1.vo.0': { scene:()=> sU(1), lines:[0], at:[[4.2,{lines:[1], note:'⚙️ برنامج خفي يعمل في الخلفية'}],[6.4,{lines:[2], note:'🛡️ محاولة تجاوز الحماية'}]] },
-  '2.vo.0': { scene:()=> calm('📊 Budget_2026.xlsx'), lines:[0,1], at:[[.9,{flash:'ACCESS GRANTED'}]] },
-  '2.vo.1': { note:'😌 الضحية يواصل عمله دون أن يلاحظ شيئاً', lines:[2,3] },
-  '3.vo.0': { scene:()=> steal('Documents.zip · 2,870 ملف'), steal:true, lines:[0,1,2] },
-  '4.vo.0': { scene:()=> sU(4), led:true, lines:[0,1,2], at:[[1.2,{flash:'FULL CONTROL'}]] },
-  '4.vo.1': { note:'🔌 فلاشة واحدة لم يعرف مصدرها' }
- },
- vuln:{
-  '0.vo.0': { scene:()=> calm('🖥️ Server'), note:'🔍 فحص الشبكة بحثاً عن أجهزة قديمة', lines:[0] },
-  '0.vo.1': { scene:()=> sV(0), lines:[1,2] },
-  '0.exp.0':{ scene:()=> calm('🖥️ Server'), note:'🔍 البحث عن ثغرات معروفة', lines:[0], at:[[2.6,{note:'⚠️ جهاز غير محدَّث', lines:[1,2]}]] },
-  '1.exp.0':{ scene:()=> calm('🖥️ Server'), note:'📤 طلب مصمَّم خصيصاً للثغرة', lines:[0], at:[[3.2,{scene:()=> sV(1), shake:true, lines:[1,2]}]] },
-  '2.exp.0':{ scene:()=> calm('🗄 Server Dashboard'), lines:[0,1], at:[[1.2,{flash:'ACCESS GRANTED', note:'🔁 الجهاز يتصل بالمهاجم بنفسه'}]] },
-  '3.exp.0':{ scene:()=> steal('Documents.zip + customers.db'), steal:true, lines:[0,1,2,3] },
-  '4.exp.0':{ scene:()=> sV(4), led:true, lines:[0,1,2,3], at:[[1.5,{flash:'FULL CONTROL'}]] },
-  '1.vo.0': { scene:()=> sV(1), shake:true, lines:[0,1], note:'🕳️ ثغرة معروفة كان يمكن إصلاحها بتحديث' },
-  '1.vo.1': { shake:true, add:()=>'<div class="vred"></div>', note:'❌ اهتزت الشاشة وظهرت رسالة خطأ', lines:[2] },
-  '2.vo.0': { scene:()=> calm('🗄 Server Dashboard'), lines:[0,1], at:[[.5,{flash:'ACCESS GRANTED'}]] },
-  '2.vo.1': { note:'😌 الضحية لا يشعر بشيء', lines:[2,3] },
-  '3.vo.0': { scene:()=> steal('Documents.zip + customers.db'), steal:true, lines:[0,1,2,3] },
-  '4.vo.0': { scene:()=> sV(4), led:true, lines:[0,1,2,3], at:[[2,{flash:'FULL CONTROL'}]] },
-  '4.vo.1': { note:'⚙️ تحديث واحد كان سيمنع كل هذا' }
- },
- file:{
-  '0.vo.0': { scene:()=> fileScene().replace('--dl:.3s','--dl:1.2s').replace('--d:1.6s','--d:2.5s'), lines:[0,1], at:[[2.8,{lines:[2]}]] },
-  '0.exp.0':{ scene:fileScene, lines:[0,1,2] },
-  '1.exp.0':{ scene:uac, lines:[0], at:[[2.6,{lines:[1], note:'🛡️ محاولة تجاوز مضاد الفيروسات'}]] },
-  '2.exp.0':{ scene:()=> calm('🎮 اللعبة قيد التشغيل…'), lines:[0,1,2], at:[[.9,{flash:'ACCESS GRANTED'}]] },
-  '3.exp.0':{ scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1,2] },
-  '1.vo.0': { scene:uac, lines:[0] },
-  '1.vo.1': { add:()=> vcur('85%','82%','54%','54%','0s','.8s') + vclk('54%','54%','.8s') + '<div class="vflash" style="animation-delay:.9s"></div>', lines:[1], at:[[2.8,{note:'🔓 صلاحيات كاملة للملف الخبيث', lines:[2]}]] },
-  '2.vo.0': { scene:()=> calm('🎮 اللعبة قيد التشغيل…'), lines:[0], at:[[.9,{flash:'ACCESS GRANTED'}]] },
-  '2.vo.1': { note:'⌨️ المهاجم يكتب الأوامر وكأنه أمام الحاسوب', lines:[1,2] },
-  '3.vo.0': { scene:()=> steal('Documents.zip · 3,412 ملف'), steal:true, lines:[0,1,2,3], at:[[.7,{flash:'FILES STOLEN'}]] },
-  '3.vo.1': { note:'📌 المستندات وكلمات المرور عند المهاجم' }
- }
+/* ===== محاكاة مقادة بساعة التسجيل: كل ما على الشاشتين دالة في audio.currentTime ===== */
+const vW=(t,b,s)=>`<div class="vwin" style="${s||'left:14%;top:6%;width:82%'}"><div class="vwin-bar"><span>${t}</span><em>— ▢ ✕</em></div><div class="vwin-body">${b}</div></div>`;
+const WEB=(u,b)=>vW('🌐 Microsoft Edge',`<div class="vurl">← → ⟳ &nbsp; ${u}</div>${b}`);
+const BTN=(x,tg,cls)=>`<span class="vbtn ${cls||'yes'} ${tg?'tg':''}">${x}</span>`;
+const BAR=l=>`<p>${l}</p><div class="vbar"><i class="pg"></i></div>`;
+const DLG=(t,b)=>vW(t,`<div class="vload">${b}</div>`,'left:22%;top:22%;width:64%');
+const ROWS=a=>`<div class="vlist">${a.map(x=>`<div${x[1]?` class="${x[1]}"`:''}>${x[0]}</div>`).join('')}</div>`;
+const TOAST=(h,x)=>`<div class="vtoast ${x||''}">${h}</div>`;
+const SEND=f=>TOAST(`<b>⚠ نقل بيانات إلى 198.51.100.23</b>${BAR(f)}`,'bad');
+const CAM=vW('📷 Camera','<div class="vcam">🧑‍💻<span class="rec">● REC</span></div>','left:42%;top:8%;width:52%')+TOAST('🖼️ screenshot.png — تم التقاط الشاشة','bad low');
+const DOC=(t,x)=>vW(t,ROWS(x.map(v=>[v])));
+const SC_={
+ phish:{ idle:()=>vW('📧 Outlook — البريد الوارد',ROWS([['<b>🏦 بنك الأمان</b> — تم إيقاف حسابك مؤقتاً','sel'],['فريق العمل — اجتماع الأحد'],['الموارد البشرية — جدول الإجازات']])+`<p>حدّث بياناتك الآن:</p><u class="ltr tg vlink">http://bank-secure-update.xyz/verify</u>`),
+  site:()=>WEB('⚠ غير آمن | bank-secure-update.xyz/verify',`<div class="vsite bank">🏦 بنك الأمان</div><div class="vfield">user@example.com</div><div class="vfield">••••••••••</div>${BTN('تحديث البيانات',1)}`),
+  dl:()=>WEB('⚠ bank-secure-update.xyz/update',`<div class="vload"><b>يلزم تحديث أمني للمتابعة</b></div><div class="vfilerow">⬇ <b>Security_Update.exe</b>${BTN('تشغيل',1)}</div>`),
+  run:()=>DLG('⬇ Security_Update.exe',`<b>جارٍ تثبيت «التحديث الأمني»</b>${BAR('Installing…')}`)+TOAST('🛡 الحماية: محاولة إيقاف Defender','bad low'),
+  calm:()=>DOC('📝 تقرير_المبيعات.docx — Word',['تقرير المبيعات الربعي','المنطقة الغربية: نمو 8٪','المنطقة الوسطى: نمو 5٪','الملاحظات…']) },
+ usb:{ idle:()=>DOC('📝 مذكرة.docx — Word',['محضر اجتماع القسم','البنود…'])+TOAST('🔌 <b>USB Drive (E:) — Salary_2026</b><br><span class="tg vbtn yes">فتح المجلد</span>','low'),
+  site:()=>vW('📁 File Explorer — USB Drive (E:)',ROWS([['🖼️ Holiday_Photos.zip'],['📄 <span class="tg">Salary_2026.pdf.lnk</span>','warnrow'],['📄 notes.txt']])),
+  run:()=>vW('📁 File Explorer — USB Drive (E:)',ROWS([['📄 Salary_2026.pdf.lnk','sel']]))+vW('C:\\Windows\\System32\\cmd.exe','<div class="vcmd ltr">powershell -WindowStyle Hidden …<br>Checking protection…</div>','left:30%;top:42%;width:64%'),
+  calm:()=>DOC('📊 Budget_2026.xlsx — Excel',['البند | المبلغ','الرواتب | 420,000','التشغيل | 118,000','🔌 الفلاشة ما زالت متصلة']) },
+ vuln:{ idle:()=>vW('⚙ Settings › Windows Update',`<div class="vload"><b>⚠️ 12 تحديثاً أمنياً متأخراً</b><p>آخر تحديث قبل 214 يوماً</p>${BTN('لاحقاً',1,'no')} ${BTN('تثبيت الآن',0)}</div>`),
+  site:()=>vW('🗄 Server Manager — Services',ROWS([['FileShare Service — v1.0 (قديمة) — Running','warnrow'],['Print Spooler — Running'],['Windows Update — 12 pending','warnrow']])),
+  run:()=>vW('🗄 Server Manager',ROWS([['FileShare Service — Stopped','badrow']]))+DLG('Windows','<div style="font-size:34px">❌</div><b>Service Host has stopped working</b><br><br>'+BTN('Close program',1,'no')),
+  calm:()=>DOC('🗄 Server Dashboard',['CPU 23% · الذاكرة 41%','قاعدة العملاء customers.db — متصلة','الحالة: كل شيء يبدو طبيعياً']) },
+ file:{ idle:()=>WEB('⚠ free-games-4u.top/download',`<div class="vsite">${siteName()}</div><div class="vfilerow">${fileIco()} <b>${esc(fileName())}</b>${BTN('⬇ تحميل',1)}</div>`),
+  site:()=>vW('📁 File Explorer — Downloads',ROWS([['📄 Report.docx'],[`${fileIco()} <span class="tg">${esc(fileName())}</span>`,'warnrow']])),
+  run:()=>'<div class="vdim"></div>'+DLG('🛡 User Account Control',`<b>هل تسمح لهذا التطبيق بإجراء تغييرات على جهازك؟</b><div dir="ltr">${esc(fileName())} · Unknown publisher</div><br>${BTN('نعم',1)} ${BTN('لا',0,'no')}`),
+  calm:()=>vW('🎮 Game','<div class="vgame">🚀 ✨ 🪐<p>اللعبة قيد التشغيل…</p></div>') }
 };
+/* لكل خطوة: [أمر, مخرجات] للجملة الأولى ثم للجملة الثانية. الأدوات «sim-» خيالية للتوعية فقط */
+const simOut=(c,...o)=>[c,o];
+const CMD={
+ phish:[[simOut('sim-phish serve --template bank-login --listen 0.0.0.0:8080','[*] Fake bank page online: http://bank-secure-update.xyz/verify','[+] Target clicked the link'),simOut('sim-phish watch --campaign bank-alert','[*] Visitor 192.168.1.15 is viewing the fake page')],
+  [simOut('sim-payload offer --name Security_Update.exe --to 192.168.1.15','[*] Fake update offered','[+] Target started the download'),simOut('sim-payload status --target 192.168.1.15 --check defender','!Payload running, attempting to bypass Defender')]],
+ usb:[[simOut('sim-listen --port 4444 --wait --source usb-drop','[*] Infected USB left near the office','[*] Waiting for someone to plug it in…'),null],
+  [simOut('sim-usb watch --file Salary_2026.pdf.lnk','[+] Target opened the file','!Payload running, attempting to bypass protection'),null]],
+ vuln:[[simOut('sim-scan 192.168.1.0/24 --services --versions','[+] Host 192.168.1.15 is alive (Windows)'),simOut('sim-scan 192.168.1.15 --check missing-patches','!No updates for 214 days: vulnerable service found')],
+  [simOut('sim-exploit --target 192.168.1.15 --service fileshare --demo','[*] Sending crafted request…'),simOut('sim-exploit --result --target 192.168.1.15','!Service crashed, demo code executed')]]
+};
+const shell=[simOut('sim-listen --port 4444 --wait-callback','[+] Reverse shell connected: session 1 opened'),simOut('sim-session 1 --run "whoami"','victim-pc\\user')];
+const loot=f=>[simOut(`sim-session 1 --download ${f} --to ./loot/`,`Downloading ${f}…`),simOut('sim-session 1 --summary ./loot/','!Sensitive files copied. Originals remain on the victim')];
+const full=[simOut('sim-session 1 --camera start --screenshot screen.png','!Webcam activated','!screenshot.png saved'),simOut('sim-session 1 --control mouse,keyboard','!FULL CONTROL')];
+CMD.phish.push(shell,loot('Documents.zip passwords.db'),full);
+CMD.usb.push(shell,loot('Documents.zip'),full);
+CMD.vuln.push(shell,loot('Documents.zip customers.db'),full);
+CMD.file=[[simOut('sim-listen --port 4444 --wait --file game-setup','[*] Waiting for target…','[+] Target ran the file, connecting…'),null],
+ [simOut('sim-payload status --check antivirus','!Attempting to evade antivirus'),simOut('sim-session 1 --request-elevation','!User clicked Yes: elevated privileges')],shell,loot('Documents.zip passwords.db'),full];
+/* [مشهد البداية, مشهد ما بعد النقرة/منتصف الجملة, ملاحظة, الحالة 0 طبيعي 1 مشبوه 2 مخترق] */
+function plan(k,i,n){
+ const v=SC_[k], calm=v.calm;
+ if(i===0) return k==='vuln' ? (n?[v.idle,v.idle,'⏳ جهاز لم يُحدَّث منذ أشهر',1]:[calm,v.site,'🔍 المهاجم يفحص الشبكة',1])
+   : k==='usb' ? [v.idle,v.site,'🔌 الفضول دفعه لفتح الفلاشة',1]
+   : k==='file' ? [v.site,v.run,'🖱️ الضحية يشغّل الملف',1]
+   : (n?[v.site,v.site,'🎭 صفحة صنعها المهاجم',1]:[v.idle,v.site,'🖱️ الضحية يضغط على الرابط',1]);
+ if(i===1) return k==='phish' ? (n?[v.run,v.run,'☣️ برنامج خبيث داخل «التحديث»',2]:[v.dl,v.run,'⬇️ تحميل «تحديث» مزيف',2])
+   : k==='usb' ? [v.site,v.run,'⚙️ برنامج خفي يعمل في الخلفية',2]
+   : k==='vuln' ? [v.site,v.run,'💥 استغلال الثغرة ورسالة خطأ',2]
+   : [v.run,n?calm:v.run,"🔓 نافذة «السماح بالتعديلات»",n?2:1];
+ if(i===2) return [calm,calm,'😌 كل شيء يبدو طبيعياً… لكن الباب الخلفي فُتح',2];
+ if(i===3) return [calm,()=>calm()+SEND('Documents.zip'),'📤 الملفات تُنسخ بصمت',2];
+ return [calm,()=>calm()+CAM,'🎥 المهاجم يتحكم بالكاميرا والشاشة',2];
+}
+let vKey='', tKey='';
+const clamp=x=>Math.max(0,Math.min(1,x));
+const pt=(el,root)=>{ let x=el.offsetWidth/2,y=el.offsetHeight/2; while(el&&el!==root){ x+=el.offsetLeft; y+=el.offsetTop; el=el.offsetParent; } return [x,y]; };
+function paintVictim(key,fn,note,state,led){
+ if(vKey!==key){ vKey=key; $('#vLayer').innerHTML=fn()+(note?`<div class="vnote">${note}</div>`:''); }
+ const s=$('#vState'); s.className='vstate s'+state; s.textContent=['● نشاط طبيعي','▲ نشاط مشبوه','✖ الجهاز مخترق'][state];
+ $('#vLed').classList.toggle('on',!!led);
+}
+function paint(){
+ if(nPos<0) return;
+ const t=nTime(), cues=nCues(), done=nQueue.slice(0,nPos+1);
+ let html='', prev=-1, ev=null;
+ done.forEach((k,p)=>{
+  const c=cues[k], i=c[2], cur=p===nPos, pair=c[5]?null:(CMD[hKey][i][c[3]==='vo'&&c[4]===1?1:0]);
+  if(!pair) return;
+  if(i!==prev){ html+=`<div class="tl sh">الخطوة ${i+1}: ${HSC[hKey].steps[i].t}</div>`; prev=i; }
+  const dur=c[1]-c[0], type=Math.min(pair[0].length*.065,dur*.6), e=cur?t-c[0]:dur;
+  const n=Math.floor(pair[0].length*clamp(e/type));
+  html+=`<div class="tl cmd"><b>attacker@kali:~$</b> ${esc(pair[0].slice(0,n))}${cur&&n<pair[0].length?'<span class="tcur">█</span>':''}</div>`;
+  pair[1].forEach((o,j)=>{ if(e>=type+.25+j*Math.min(.6,dur*.1)) html+=`<div class="tl ${o[0]==='!'?'err':o.startsWith('[+')?'ok':o.startsWith('[*')?'warn':'dim'}">${esc(o.replace(/^!/,'[!] '))}</div>`; });
+ });
+ if(tKey!==html){ tKey=html; const b=$('#hBody'); b.innerHTML=html+'<div class="tl cmd"><span class="tcur">█</span></div>'; b.scrollTop=b.scrollHeight; }
+ const c=cues[nQueue[nPos]], i=c[2], f=clamp((t-c[0])/(c[1]-c[0])), P=plan(hKey,i,c[3]==='vo'?c[4]:0), after=f>=.5;
+ paintVictim(`${nPos}.${after}`, after?P[1]:P[0], P[2], after?P[3]:(i>1?2:i), i===4&&after);
+ const scr=$('#vScr'), cu=$('#vCurs'), tg=$('#vLayer .tg');
+ if(tg&&!after){ const [x,y]=pt(tg,scr), m=clamp(f/.42), q=m*m*(3-2*m), sx=scr.clientWidth*.85, sy=scr.clientHeight*.8;
+   cu.style.left=sx+(x-sx)*q+'px'; cu.style.top=sy+(y-sy)*q+'px'; }
+ cu.classList.toggle('click',!!tg&&f>=.42&&f<.5);
+ $('#vLayer').querySelectorAll('.pg').forEach(b=>b.style.width=clamp((f-.5)*2)*100+'%');
+ const hit=f>=.45&&f<.8; $('#hDual').classList.toggle('hit',hit);
+ $('#hLink').textContent= !hit?'المهاجم ⇠ الضحية' : i===3?'📤 البيانات تنتقل من الضحية إلى المهاجم':'⚡ حدث على جهاز الضحية مرتبط بأمر المهاجم';
+}
+function paintIdle(){ vKey=tKey=''; paintVictim('idle',SC_[hKey].idle,'💻 جهاز الضحية — ابدأ العرض',0,false); $('#hDual').classList.remove('hit'); $('#hLink').textContent='المهاجم ⇠ الضحية'; $('#vCurs').classList.remove('click'); $('#vCurs').style.cssText=''; }
 
 /* ---------- المشغّل: تسجيل واحد فقط، وساعة صامتة احتياطية إن تعذّر تحميله (بلا صوت آلي) ---------- */
 let nAud = null, nSilent = false, nClock = 0, nStamp = 0, nPlaying = false, nTimer = null;
@@ -3857,7 +3870,7 @@ function nTick(){
   if(nPos < 0 || !nPlaying) return;
   if(nAud) nAud.muted = !SFX.on;
   const t = nTime(), cues = nCues(), i = nQueue[nPos], c = cues[i], ni = nQueue[nPos+1];
-  while(nAt.length && t >= nAt[0].t) nApply(nAt.shift().fx);
+  paint();
   if(ni !== undefined){
     if(ni === i+1){ if(t >= cues[ni][0] - .15) nEnter(nPos+1); }
     else if(t >= c[1] + .2){ nSeek(Math.max(0, cues[ni][0] - .15)); nEnter(nPos+1); }
@@ -3865,7 +3878,7 @@ function nTick(){
   nProgress();
 }
 function nQueueDone(){
-  nPause(); while(nAt.length) nApply(nAt.shift().fx);
+  nPause(); paint();
   if(hAuto){ finishHack(); return; }
   nProgress(); updHCtl();
 }
@@ -3892,39 +3905,14 @@ function nTicks(){
 function nEnter(pos){
   nPos = pos;
   const c = nCues()[nQueue[pos]], i = c[2], s = HSC[hKey].steps[i], N = HSC[hKey].steps.length;
-  while(nAt.length) nApply(nAt.shift().fx);
   if(i !== nStepNow){
-    clearStepTimers(); rebuildTerm(i); nLineSeen = new Set(); nStepNow = i; hStep = i; nSeen = new Set();
-    nMaxStep = Math.max(nMaxStep, i);
-    $('#vMon').classList.remove('shake');
+    nStepNow = i; hStep = i; nMaxStep = Math.max(nMaxStep, i);
     $('#hCap').textContent = `الخطوة ${i+1}/${N}: ${s.t}`;
     $('#hDef').textContent = s.def;
     renderHSteps(i); nTicks(); updHCtl();
   }
   $('#hSub').textContent = '💬 ' + sentence(c);
-  const v = VIS[hKey][`${i}.${c[3]}.${c[4]}${c[5] ? '.'+c[5] : ''}`] || {};
-  nApply(v);
-  nAt = (v.at || []).map(([d,fx])=>({ t:c[0]+d, fx }));
-  if(!hAuto) revealStep(i);
-  else if(c[3]==='exp') nAt.unshift({ t:c[0], fx:{ reveal:i } });
-}
-function nApply(v){
-  const layer = $('#vLayer'), s = HSC[hKey].steps[nStepNow];
-  if(v.scene){
-    $('#vScr').className = 'vscr' + (v.steal ? ' steal' : '');
-    $('#xfer').innerHTML = ''; layer.innerHTML = v.scene(); $('#vLed').classList.toggle('on', !!v.led);
-    if(v.steal){ if(!nSeen.has('xfer'+nStepNow)){ nSeen.add('xfer'+nStepNow); startXfer(); } }
-  }
-  if(v.add) layer.insertAdjacentHTML('beforeend', v.add());
-  if(v.note){ layer.querySelectorAll('.vnote').forEach(n=>n.remove()); layer.insertAdjacentHTML('beforeend', vnote(v.note,'0s')); }
-  if(v.lines) typeLines(v.lines.map(x=>{
-    if(typeof x !== 'number') return x;
-    if(nLineSeen.has(x)) return null;
-    nLineSeen.add(x); return s.lines[x];
-  }).filter(Boolean));
-  if(v.shake){ const m = $('#vMon'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); sLater(()=>m.classList.remove('shake'), 1700); }
-  if(v.flash) hFlash(v.flash);
-  if(v.reveal !== undefined) revealStep(v.reveal);
+  paint();
 }
 /* تشغيل قائمة مقاطع ابتداءً من أولها */
 function nStart(queue){
@@ -3973,14 +3961,13 @@ function resetHack(){
   const sc = HSC[hKey];
   renderHMode();
   $('#hHost').textContent = sc.host;
-  $('#hBody').innerHTML = '<div class="tl dim">// استخدم «التالي» للتنقل يدوياً أو «تشغيل تلقائي» لمتابعة العرض مع التعليق الصوتي…</div><span class="tcur" id="tCur">█</span>';
+  $('#hBody').innerHTML = '<div class="tl dim" dir="rtl">// استخدم «التالي» للتنقل يدوياً أو «تشغيل تلقائي» لمتابعة العرض مع التعليق الصوتي…</div><span class="tcur" id="tCur">█</span>';
   setProg(0, 0, 0);
   $('#hPct').textContent = '0%'; $('#hTime').textContent = '00:00'; $('#hCount').textContent = '';
-  hShown.clear(); renderHSteps(-1); nTicks();
+  renderHSteps(-1); nTicks();
   $('#hCap').textContent = `${sc.name} — ${sc.steps.length} مراحل`;
   $('#hSub').textContent = ''; $('#hDef').textContent = ''; $('#hEnd').innerHTML = '';
-  renderVictim({ scene:()=>vnote('💻 جهاز الضحية يعمل بشكل طبيعي… ابدأ العرض','.2s'), led:false });
-  $('#vMon').classList.remove('shake'); $('#hFlash').classList.remove('go');
+  paintIdle(); $('#hFlash').classList.remove('go');
   updHCtl();
 }
 function openHack(key, auto, ctx){
@@ -4361,7 +4348,7 @@ const RC_MAIN = ['binance','php','notpetya','bangladesh','sony'].map(id=>RC_MAIN
 const RC_CATS = {ransom:'فدية', supply:'سلسلة توريد', breach:'تسريب بيانات', vuln:'ثغرات', crypto:'عملات رقمية', social:'هندسة اجتماعية', nation:'دول'};
 const RC_MORE = [
  {ico:'💀', n:'WannaCry', y:'2017', c:'ransom', t:'دودة فدية استغلت ثغرة SMB (EternalBlue) في ويندوز غير المحدّث وانتشرت في أيام عبر مئات آلاف الأجهزة حول العالم، وعطّلت مستشفيات وشركات.', l:'حدّث ويندوز فوراً وعطّل SMBv1، وخذ نسخاً احتياطية خارج الشبكة.', s:['CISA TA17-132A','https://www.cisa.gov/news-events/alerts/2017/05/12/indicators-associated-wannacry-ransomware']},
- {ico:'⛽', n:'Colonial Pipeline', y:'2021', c:'ransom', t:'فدية من مجموعة DarkSide أوقفت أكبر خط أنابيب وقود في أمريكا عدة أيام وتسببت بنقص وقود؛ دُفع فدية بنحو 4.4 مليون دولار واستردّت وزارة العدل جزءاً منها (2.3 مليون).', l:'فعّل المصادقة الثنائية على كل وصول عن بُعد، وأغلق الحسابات القديمة غير المستخدمة.', s:['CISA: ما تعلّمناه من هجوم Colonial','https://www.cisa.gov/news-events/news/attack-colonial-pipeline-what-weve-learned-what-weve-done-over-past-two-years']},
+ {ico:'⛽', n:'Colonial Pipeline', y:'2021', c:'ransom', t:'فدية من مجموعة DarkSide أوقفت أكبر خط أنابيب وقود في أمريكا عدة أيام وتسببت بنقص وقود؛ دُفعت فدية بنحو 4.4 مليون دولار واستردّت وزارة العدل جزءاً منها (2.3 مليون).', l:'فعّل المصادقة الثنائية على كل وصول عن بُعد، وأغلق الحسابات القديمة غير المستخدمة.', s:['CISA: ما تعلّمناه من هجوم Colonial','https://www.cisa.gov/news-events/news/attack-colonial-pipeline-what-weve-learned-what-weve-done-over-past-two-years']},
  {ico:'🛰️', n:'SolarWinds', y:'2020', c:'supply', t:'تحديث مُلغَّم لبرنامج Orion وصل إلى آلاف العملاء ومكّن المهاجمين من التسلل إلى وكالات حكومية أمريكية وشركات كبرى، ودفع CISA لإصدار توجيه طارئ.', l:'سلاسل التوريد حلقة ضعيفة: تحقّق من الموردين وراقب الحسابات ذات الصلاحيات العالية.', s:['CISA: التوجيه الطارئ ED 21-01','https://www.cisa.gov/news-events/directives/ed-21-01-mitigate-solarwinds-orion-code-compromise-closed']},
  {ico:'📧', n:'Yahoo', y:'2013 – 2014', c:'breach', t:'اختراقات طالت مئات الملايين من الحسابات (2014) ثم أُعلن لاحقاً أن اختراق 2013 شمل كل الحسابات تقريباً؛ وغُرّمت الشركة (Altaba) 35 مليون دولار من هيئة SEC لتأخرها في الإفصاح.', l:'الشفافية السريعة مع المستخدمين واجب، والتأخر في الإبلاغ يضاعف الضرر والغرامات.', s:['SEC: تغريم Altaba (Yahoo سابقاً)','https://www.sec.gov/newsroom/press-releases/2018-71']},
  {ico:'🏦', n:'Equifax', y:'2017', c:'breach', t:'سُرقت بيانات نحو 147 مليون شخص (أسماء وأرقام ضمان وتواريخ ميلاد) عبر ثغرة معروفة في Apache Struts لم تُرقَّع في الوقت المناسب؛ وانتهت بتسوية بما لا يقل عن 575 مليون دولار.', l:'ترقيع الثغرات المعروفة بسرعة أرخص بكثير من تبعات الاختراق.', s:['FTC: تسوية Equifax','https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach']},
@@ -4500,7 +4487,7 @@ const FX = [
  {id:5, type:'mail', tag:'انتحال مورّد', title:'فاتورة غير مدفوعة، غرامة تأخير',
   mail:{name:'شركة التوريدات المتحدة', addr:'billing@united-supply-invoices.net', ini:'US', col:'#d93025',
         subj:'فاتورة متأخرة رقم INV-88213 — غرامة تأخير مستحقة', greet:'السادة/ قسم المالية المحترمون،',
-        paras:['نحيطكم علماً بوجود فاتورة غير مسددة منذ 30 يوماً بقيمة 4,250 ريال.','تُضاف غرامة تأخير يومية ما لم تُسدد الفاتورة المرفقة خلال 48 ساعة عبر الرابط أدناه.'],
+        paras:['نحيطكم علماً بوجود فاتورة غير مسددة منذ 30 يوماً بقيمة 4,250 ريال.','تُضاف غرامة تأخير يومية ما لم تُسدَّد الفاتورة المرفقة خلال 48 ساعة عبر الرابط أدناه.'],
         btn:'عرض الفاتورة والدفع'},
   flags:['لا يوجد سجل تعاقد سابق مع هذا «المورّد» لدى قسم المشتريات','تهديد بغرامة يومية متصاعدة لدفعك للتسرّع','رابط دفع خارجي بدل نظام الفوترة المعتمد للشركة'],
   golden:'راجع أي فاتورة مع قسم المشتريات والمحاسبة الداخلي أولاً، ولا تدفع عبر رابط بريد مباشرة أبداً.',
@@ -4514,18 +4501,18 @@ const FX = [
   golden:'كشوف الرواتب تُعرض عادة عبر نظام الموارد البشرية الداخلي الرسمي فقط، لا عبر رابط بريد خارجي.',
   reason:'الفضول حول الراتب والزيادة يجعل هذا من أكثر عناوين التصيد الداخلي فعالية.'},
 
- {id:7, type:'call', tag:'انتحال بنك', title:'أنا من البنك، أعطني رمز OTP',
-  call:{name:'الأمن المصرفي', num:'+966 11 405 7788', ico:'🏦',
-        lines:['معك المختص الأمني في البنك، رصدنا عملية شراء مشبوهة بقيمة 3,200 ريال على بطاقتك الآن.','لإيقاف العملية فوراً، أحتاج رمز التحقق الذي وصلك قبل قليل عبر رسالة نصية.','الوقت ضيق جداً، العملية ستُخصم خلال دقائق إن لم نوقفها الآن.']},
-  flags:['لا بنك حقيقي يطلب رمز التحقق (OTP) عبر الهاتف تحت أي ظرف','ضغط نفسي بوقت ضيق لمنعك من التفكير أو الاتصال بالبنك مباشرة','هوية المتصل (الاسم والرقم الظاهر) قابلة للتزوير بسهولة'],
-  golden:'رمز التحقق سرّي حتى عن موظفي البنك أنفسهم. أغلق الخط فوراً واتصل برقم البنك الرسمي المطبوع على بطاقتك.',
-  reason:'الاحتيال عبر OTP من أكثر الأنماط ضرراً مالياً لأن الرمز وحده قد يكفي لإتمام عملية سحب أو تحويل فعلية.'},
  {id:8, type:'call', tag:'انتحال دعم فني', title:'أنا من الدعم الفني، جهازك مصاب بفيروس',
   call:{name:'الدعم الفني', num:'+966 920 00 1122', ico:'💻',
         lines:['معك مختص الدعم الفني، رصد نظامنا أن جهازك مصاب بفيروس خطير يسرّب بياناتك الآن.','لحل المشكلة فوراً، أحتاج منك تثبيت برنامج دعم عن بُعد ودفع رسوم فحص وإصلاح 180 ريال.','إن لم نُصلحه الآن، قد تفقد كل ملفاتك وبياناتك البنكية المحفوظة على الجهاز.']},
   flags:['شركات الدعم الفني الحقيقية لا تتصل بك مبادرةً لإبلاغك بفيروس','طلب تثبيت برنامج تحكّم عن بُعد يمنح المحتال وصولاً كاملاً لجهازك','ربط وهمي بين «إصلاح الفيروس» ودفع مبلغ مالي فوري'],
   golden:'أغلق الخط ولا تُثبّت أي برنامج تحكّم عن بُعد بناءً على مكالمة غير متوقعة. افحص جهازك ببرنامج حماية موثوق بنفسك.',
   reason:'يستغل هذا النمط قلة الخبرة التقنية ليحوّل «مشكلة وهمية» إلى دفع فعلي ووصول كامل إلى الجهاز.'},
+ {id:7, type:'call', tag:'انتحال بنك', title:'أنا من البنك، أعطني رمز OTP',
+  call:{name:'الأمن المصرفي', num:'+966 11 405 7788', ico:'🏦',
+        lines:['معك المختص الأمني في البنك، رصدنا عملية شراء مشبوهة بقيمة 3,200 ريال على بطاقتك الآن.','لإيقاف العملية فوراً، أحتاج رمز التحقق الذي وصلك قبل قليل عبر رسالة نصية.','الوقت ضيق جداً، العملية ستُخصم خلال دقائق إن لم نوقفها الآن.']},
+  flags:['لا بنك حقيقي يطلب رمز التحقق (OTP) عبر الهاتف تحت أي ظرف','ضغط نفسي بوقت ضيق لمنعك من التفكير أو الاتصال بالبنك مباشرة','هوية المتصل (الاسم والرقم الظاهر) قابلة للتزوير بسهولة'],
+  golden:'رمز التحقق سرّي حتى عن موظفي البنك أنفسهم. أغلق الخط فوراً واتصل برقم البنك الرسمي المطبوع على بطاقتك.',
+  reason:'الاحتيال عبر OTP من أكثر الأنماط ضرراً مالياً لأن الرمز وحده قد يكفي لإتمام عملية سحب أو تحويل فعلية.'},
  {id:9, type:'call', tag:'انتحال جهة أمنية', title:'أنا من الشرطة، تورطت في قضية مالية',
   call:{name:'جهة أمنية', num:'+966 19 900 2233', ico:'👮',
         lines:['معك ضابط من الجهة الأمنية، اسمك مرتبط بقضية تحويلات مالية مشبوهة فُتحت اليوم.','لتفادي إجراء فوري بحقك، عليك تحويل مبلغ «تأمين مؤقت» للتحقق من براءتك خلال ساعة واحدة.','لا تُخبر أي شخص بهذه المكالمة لأن القضية سرّية وتحت التحقيق الآن.']},
@@ -5096,20 +5083,57 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
 #view-recover{max-width:860px;margin:0 auto}
 .rv-chips,.rv-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .rv-chips button,.rv-tags span{background:var(--glass);border:1px solid var(--glass-b);border-radius:99px;padding:6px 13px;font-size:14px}
-.rv-chips button[aria-pressed=true]{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,156,.3)}
 .rv-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
 .rv-box h3{margin-bottom:8px;font-size:17px}
 .rv-box ul{padding-inline-start:20px}
-.rv-sev{border-inline-start:6px solid var(--amber)}.rv-sev.h{border-color:var(--red)}
-.rv-step{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px solid var(--line);cursor:pointer}
-.rv-step i{font-style:normal;font-weight:800;min-width:28px;height:28px;border-radius:8px;background:var(--panel2);text-align:center}
-.rv-step.u{background:rgba(255,56,96,.09)}.rv-step.u i{background:var(--red);color:#fff}
-.rv-step input{margin-inline-start:auto;width:20px;height:20px;flex:none;accent-color:var(--neon-dim)}
-.rv-step:has(:checked) span{text-decoration:line-through;opacity:.6}
 .rv-link{display:block;padding:10px 12px;margin-top:8px;border:1px solid var(--cyan);border-radius:10px;color:var(--text);text-decoration:none}
 .rv-link small{display:block;color:var(--muted);direction:ltr;text-align:right;overflow-wrap:anywhere}
-.rv-warn{border-color:var(--red)}
 .rv-go{margin:0 16px 12px}
+
+.rv-chips button[aria-pressed=true]{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,156,.3)}
+</style>
+<style>
+.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.em-card{display:flex;gap:10px;align-items:center;text-align:start;background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;padding:13px;font-size:15px;transition:transform .2s,border-color .2s}
+.em-card:hover{transform:translateY(-2px);border-color:var(--c)}
+.em-card i{font-style:normal;font-size:24px}.em-card small{display:block;color:var(--c);font-weight:700}
+.em-search{width:100%;padding:12px 14px;margin:12px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
+.em-hero{border:1px solid var(--red);border-radius:16px;padding:18px;background:linear-gradient(135deg,rgba(255,56,96,.12),transparent)}
+/* الإبلاغ: بطاقة موحّدة ومدمجة أعلى المركز */
+.em-report{border:1px solid var(--cyan);border-radius:16px;padding:16px;margin:0 0 14px;background:var(--panel)}
+.em-report h2{font-size:18px;margin:0 0 6px}.em-report p{margin:6px 0;font-size:14.5px}
+.em-report .rv-tags span{font-size:13px;padding:3px 11px}
+.em-report .rv-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.em-report .rv-link{margin:0;font-size:14px}
+/* المسار التفاعلي */
+.fl-head h1{margin:12px 0 4px}.fl-sev{display:inline-block;border:1px solid var(--c);color:var(--c);border-radius:99px;padding:2px 12px;font-weight:700;font-size:13px}
+.fl-bar{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:14px 0 10px}
+.fl-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--neon));transition:width .35s}
+.fl-dots{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}
+.fl-dots button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-weight:800}
+.fl-dots button.done{border-color:var(--neon-dim);color:var(--neon-dim)}
+.fl-dots button.cur{border-color:var(--cyan);background:var(--cyan);color:#05070a;box-shadow:0 0 14px rgba(0,229,255,.45)}
+.fl-dots button:disabled{opacity:.5;cursor:default}
+.fl-step{background:var(--panel);border:1px solid var(--line);border-inline-start:5px solid var(--cyan);border-radius:16px;padding:20px;animation:flIn .28s ease-out}
+.fl-step.u{border-inline-start-color:var(--red)}
+.fl-step h2{font-size:20px;margin:4px 0 12px;outline:none}
+.fl-kicker{font-size:13px;color:var(--muted);font-weight:700}.fl-step.u .fl-kicker b{color:var(--red)}
+.fl-how{margin:0;padding-inline-start:20px;line-height:1.9}
+.fl-why,.fl-warn{border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+.fl-why{background:rgba(0,229,255,.08)}.fl-warn{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.4)}
+.fl-q{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.fl-q b{display:block;margin-bottom:8px}
+.fl-q button{display:block;width:100%;text-align:start;margin:6px 0;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
+.fl-q button[aria-pressed=true]{border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,156,.25);font-weight:700}
+.fl-q button[aria-pressed=true]::before{content:"✓ ";color:var(--neon-dim)}
+.fl-nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0}
+.fl-nav .btn:disabled{opacity:.4;cursor:not-allowed}
+.fl-hint{color:var(--muted);font-size:13.5px;text-align:center;min-height:1.4em;margin:0}
+.fl-done{text-align:center;border:1px solid var(--neon-dim);border-radius:16px;padding:24px;background:var(--panel);animation:flIn .3s ease-out}
+.fl-done .big{font-size:46px}.fl-done h2{outline:none}
+.fl-more summary{cursor:pointer;font-weight:700;padding:12px 0}
+@keyframes flIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fl-step,.fl-done{animation:none}.fl-bar i{transition:none}}
+@media (max-width:520px){.fl-step{padding:15px}.fl-nav .btn{flex:1}}
 </style>
 <script>
 (function(){
@@ -5122,63 +5146,380 @@ const L={
  nca:['الهيئة الوطنية للأمن السيبراني: حملة التوعية','https://nca.gov.sa/ar/cyber-awareness/awareness-campaigns/campaign-2026/'],
  sama:['ساما تهتم: شكاوى عملاء البنوك','https://www.samacares.sa'],
  sms:['هيئة الاتصالات: أرسل رسالة الاحتيال إلى 330330','https://www.cst.gov.sa/en/knowledge-center/user-awareness/SMS-fraud'],
- pol:['جهات الإبلاغ عن الاحتيال (الأمن العام)','https://www.cst.gov.sa/en/services/spam-reports'],
+ kol:['تطبيق «كلنا أمن» (الأمن العام) – iPhone','https://apps.apple.com/sa/app/id1085635249'],
+ kola:['تطبيق «كلنا أمن» (الأمن العام) – Android','https://play.google.com/store/apps/details?id=sa.gov.moi.securityinform'],
+ cyb:['المنصة الوطنية: بلاغات الجرائم المعلوماتية','https://my.gov.sa/ar/services/398352'],
+ pol:['هيئة الاتصالات والفضاء والتقنية (CST): الإبلاغ عن الرسائل المزعجة (Spam)','https://www.cst.gov.sa/en/services/spam-reports'],
  fam:['الموارد البشرية: بلاغات العنف الأسري 1919','https://www.hrsd.gov.sa/ministry-services/services/%D8%A7%D9%84%D8%A5%D8%A8%D9%84%D8%A7%D8%BA-%D8%B9%D9%86-%D8%A7%D9%84%D8%B9%D9%86%D9%81-%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D9%8A']
 };
-/* الخطوات التي تبدأ بـ ! عاجلة */
+Object.assign(L,{
+ ios:['Apple: إذا سُرق iPhone','https://support.apple.com/120837'],
+ and:['Android: فقدان الهاتف أو سرقته','https://android.com/intl/en_uk/articles/what-to-do-if-your-phone-is-lost-or-stolen/'],
+ grec:['Google: استرداد الحساب','https://accounts.google.com/signin/recovery'],
+ sc:['Snapchat: حسابي مخترق','https://help.snapchat.com/hc/en-us/articles/7012305621908-My-account-is-compromised'],
+ x:['X: حسابي مخترق','https://help.x.com/en/safety-and-security/x-account-compromised'],
+ fb:['Facebook: استعادة حساب مخترق','https://www.facebook.com/help/203305893040179']});
 const G={
 wa:{t:'💬 حساب واتساب',h:1,sev:'عالية: من يملك حسابك يستطيع انتحال شخصيتك أمام جهات اتصالك.',what:'حصل شخص آخر على رمز التسجيل وفتح حسابك على جهازه.',risk:'المجموعات، الرسائل الجديدة، وثقة جهات اتصالك.',k:['استعادة حساب','إبلاغ'],
- s:['!سجّل الدخول في واتساب برقمك وأدخل رمز SMS المكوّن من 6 أرقام؛ هذا يُخرج الطرف الآخر.','!إذا طُلب رمز تحقق بخطوتين لا تعرفه، فقد فعّله المخترق: انتظر 7 أيام ثم أعد المحاولة (أو أعد ضبطه عبر بريد الاسترداد إن كنت أضفته).','!حذّر جهات اتصالك عبر وسيلة أخرى من أي طلب مال أو رموز.','من «الأجهزة المرتبطة» سجّل الخروج من كل جهاز لا تعرفه.','فعّل التحقق بخطوتين وأضف بريد استرداد.'],
  ev:'لقطات للرسائل المرسلة باسمك، ورقم المحتال، ووقت الحادثة.',p:'لا تشارك رمز التسجيل أو PIN مع أي أحد.',n:'استعادة الحساب تحتاج شريحة رقمك. ما أُرسل للمخترق لا يمكن سحبه.',l:['wa','pol']},
 mail:{t:'📧 البريد الإلكتروني',h:1,sev:'عالية: البريد مفتاح استعادة بقية حساباتك.',what:'أدخلت كلمة مرورك في صفحة مزيفة أو دخل غيرك إلى بريدك.',risk:'رسائلك وملفاتك، وأي حساب يُستعاد عبر هذا البريد.',k:['استعادة حساب','إبلاغ'],
- s:['!غيّر كلمة المرور من الموقع الرسمي، وإن تعذّر الدخول فابدأ الاسترداد من رابط مزوّدك أدناه.','!سجّل الخروج من الجلسات والأجهزة غير المعروفة.','راجع هاتف وبريد الاسترداد.','احذف قواعد إعادة التوجيه والردود التلقائية والتطبيقات المشبوهة.','فعّل المصادقة الثنائية.','غيّر كلمات مرور البنك والشبكات المرتبطة بهذا البريد.','إن كان بريد عمل فأبلغ قسم الأمن أو IT فوراً.'],
  ev:'الرسالة الأصلية كما هي، رابط الصفحة، وتنبيهات تسجيل الدخول.',p:'افتح المواقع بكتابة عنوانها بنفسك.',n:'قد تفشل الاستعادة إذا لم يتمكن المزوّد من التحقق من ملكيتك.',l:['g','ms','ap','nca']},
 social:{t:'📱 التواصل الاجتماعي',h:1,sev:'عالية إذا تغيّر البريد أو الهاتف؛ متوسطة إن كنت ما زلت تتحكم بالحساب.',what:'وصل غيرك إلى حسابك الاجتماعي.',risk:'رسائلك الخاصة وصورك ومتابعوك.',k:['استعادة حساب','إبلاغ'],
- s:['!لإنستغرام ابدأ من instagram.com/hacked، ولغيره استخدم مركز المساعدة داخل التطبيق.','!ابحث في بريدك عن تنبيه تغيير البيانات من المنصة واتبع رابط التأمين بعد التأكد من المرسل.','غيّر كلمة المرور وأمّن البريد والهاتف المرتبطين.','أنهِ الجلسات واحذف التطبيقات المرتبطة غير المعروفة.','فعّل المصادقة الثنائية وحذّر متابعيك.'],
  ev:'لقطات للمنشورات والرسائل غير المصرح بها واسم الحساب ورابطه.',p:'لا تدفع لمن يدّعي استعادة الحسابات.',n:'استعادة الحساب ليست مضمونة.',l:['ig','pol']},
 bank:{t:'🏦 البنك والمال',h:1,sev:'عالية: كل دقيقة قد تعني عملية جديدة. متوسطة إن فتحت الرابط فقط ولم تُدخل أو تحمّل شيئاً.',what:'تعرّضت لمحتال يطلب بيانات بطاقتك أو رمز OTP أو تحويلاً.',risk:'رصيدك وبطاقاتك ودخولك المصرفي.',k:['استرداد مالي','إبلاغ'],
- s:['!اتصل ببنكك فوراً على الرقم المطبوع على بطاقتك أو في تطبيقه الرسمي.','!اطلب إيقاف البطاقة أو الخدمة المتأثرة.','!أبلغ عن العمليات غير المصرح بها واطلب التحقيق ورقم مرجع.','قدّم بلاغاً للأمن العام (كلنا أمن أو أقرب مركز شرطة).','أرسل رسالة الاحتيال إلى 330330.','إن لم يُعالج البنك شكواك فصعّدها إلى «ساما تهتم».','غيّر كلمة مرور الخدمات المصرفية من جهاز موثوق.'],
  ev:'إيصالات العمليات وأرقامها، الرسائل، رقم المتصل، ووقت المكالمة.',p:'أنهِ المكالمة واتصل بالبنك بنفسك. لا تشارك OTP أبداً.',n:'استرداد المال المحوّل غير مضمون.',l:['sms','pol','sama']},
 mal:{t:'🦠 البرمجيات الخبيثة',h:1,sev:'عالية إذا شغّلت الملف؛ منخفضة إن حمّلته ولم تفتحه (احذفه وافحص الجهاز).',what:'شغّلت ملفاً قد يمنح المهاجم وصولاً إلى جهازك.',risk:'ملفاتك وكلمات مرورك وجلسات المتصفح.',k:['استرداد الجهاز','استرداد البيانات'],
- s:['!افصل الجهاز عن الإنترنت (Wi-Fi والكابل).','!لا تفتح الملف مرة أخرى ولا تُدخل أي كلمة مرور على هذا الجهاز.','من جهاز نظيف غيّر كلمات المرور وأنهِ الجلسات.','أجرِ فحصاً كاملاً ببرنامج حماية موثوق ومحدّث (مثل Microsoft Defender)؛ قد تحتاج اتصالاً قصيراً لتحديثه.','اعزل أو احذف ما يكتشفه البرنامج.','إذا استمرت الأعراض فاستعن بمختص، وقد يلزم إعادة تثبيت النظام.','استرجع ملفاتك من نسخة احتياطية سبقت الإصابة.'],
  ev:'اسم الملف ومصدره ونتيجة الفحص. لا ترسل الملف لأحد.',p:'حمّل من المتاجر والمواقع الرسمية فقط وحدّث النظام.',n:'الملفات المشفّرة أو المسروقة قد لا تُستعاد.',l:['ms','g','nca']},
 usb:{t:'🔌 فلاشة مجهولة',h:1,sev:'عالية: قد تنفّذ الفلاشة أوامر بمجرد توصيلها.',what:'وصلت فلاشة لا تعرف مصدرها بجهازك.',risk:'الجهاز وملفاته والشبكة المتصل بها.',k:['استرداد الجهاز','إبلاغ'],
- s:['!أزل الفلاشة ولا تفتح أي ملف منها.','!افصل الجهاز عن الشبكة.','!في العمل: أبلغ قسم الأمن وسلّمهم الفلاشة.','أجرِ فحصاً أمنياً كاملاً.','راقب البرامج والنوافذ والحسابات الجديدة غير المعروفة.','عند أي مؤشر إصابة غيّر كلمات المرور من جهاز نظيف.'],
- ev:'مكان وجود الفلاشة ووقت توصيلها.',p:'لا توصل أي جهاز تخزين مجهول.',n:'الفحص النظيف لا يضمن سلامة الجهاز تماماً.',l:['ms','nca']},
+ ev:'مكان وجود الفلاشة ووقت توصيلها.',p:'لا توصّل أي جهاز تخزين مجهول.',n:'الفحص النظيف لا يضمن سلامة الجهاز تماماً.',l:['ms','nca']},
 pass:{t:'🔑 سرقة كلمات المرور',h:1,sev:'عالية: الكلمة المسروقة تُجرَّب على مواقع أخرى.',what:'وصلت كلمة مرورك إلى برنامج أو شخص غير مصرح له.',risk:'كل حساب يستخدم الكلمة نفسها أو المحفوظ في المتصفح.',k:['استعادة حساب','استرداد الجهاز'],
- s:['!إن شككت ببرنامج خبيث فاستخدم جهازاً نظيفاً.','!غيّر كلمة المرور المتأثرة، ابدأ بالبريد ثم البنك.','!غيّرها في كل موقع أعدت استخدامها فيه.','أنهِ الجلسات النشطة.','فعّل المصادقة الثنائية.','راجع مدير كلمات المرور بحثاً عن دخول غير معروف.','افحص الجهاز المتأثر.'],
  ev:'تنبيهات الدخول وأوقاتها والمواقع المتأثرة.',p:'كلمة مرور فريدة لكل حساب، ومدير كلمات مرور.',n:'تغيير الكلمة لا يمحو ما نُسخ بالفعل.',l:['g','ms','ap','nca']},
 osint:{t:'🕵️ انكشاف المعلومات',h:0,sev:'متوسطة؛ وتصبح عالية مع انتحال أو ابتزاز.',what:'جُمعت معلومات عنك من حسابات عامة ومترابطة.',risk:'تخمين كلمات المرور وأسئلة الأمان، ورسائل احتيال مخصصة.',k:['استعادة حساب','إبلاغ'],
- s:['!عند الابتزاز: لا تدفع، ولا ترسل شيئاً، واحفظ الأدلة وأبلغ الأمن العام.','ابحث عن اسمك وحساباتك وراجع ما يظهر للعامة.','أخفِ تاريخ الميلاد والهاتف والموقع.','غيّر كلمات المرور المبنية على معلوماتك وفعّل المصادقة الثنائية.','أبلغ المنصة عن أي حساب ينتحل شخصيتك.'],
  ev:'روابط الحسابات المنتحلة ولقطات الرسائل والتواريخ.',p:'لا تربط حساباتك علناً.',n:'ما نُسخ من الإنترنت قد لا يمكن حذفه.',l:['pol','ig','g']},
-child:{t:'🧸 حماية الأطفال',h:1,sev:'عالية. وإن كان الطفل في خطر مباشر فاتصلوا بالطوارئ 911.',what:'تواصل شخص مشبوه مع طفل أو طلب صوراً أو بيانات أو سرية.',risk:'سلامة الطفل وخصوصيته وحسابه.',k:['إبلاغ','استعادة حساب'],
- s:['!طمئن الطفل: ليس ذنبه، وإخباره لك تصرّف صحيح.','!أوقفوا الرد ولا ترسلوا مالاً أو صوراً.','!وثّقوا المحادثة ثم احظروا الحساب وأبلغوا عنه داخل اللعبة.','أبلغوا الأمن العام (كلنا أمن أو مركز الشرطة)، وللإيذاء الأسري 1919.','غيّروا كلمة المرور وفعّلوا الرقابة الأبوية وإعدادات الخصوصية.'],
+child:{t:'🧸 حماية الأطفال',h:1,sev:'عالية. وإن كان الطفل في خطر مباشر (منطقة المدينة المنورة) فاتصلوا بالطوارئ 911.',what:'تواصل شخص مشبوه مع طفل أو طلب صوراً أو بيانات أو سرية.',risk:'سلامة الطفل وخصوصيته وحسابه.',k:['إبلاغ','استعادة حساب'],
  ev:'اسم المستخدم والرسائل والتواريخ. لا تعيدوا نشر أي صور للطفل أو تمريرها.',p:'حوار مفتوح دون لوم، ولا أسرار مع الغرباء.',n:'المحتوى المرسل قد يصعب استرجاعه، لكن الإبلاغ المبكر يحمي الطفل.',l:['pol','fam']}
 };
-const MAP={1:['bank','wa','mal'],2:['mail','pass'],3:['bank'],4:['mal','pass'],5:['usb','mal'],6:['pass','mail'],8:['osint','social','mail'],9:['child']};
-let done={}, from=null;
-try{ done=JSON.parse(localStorage.getItem('pg_recover'))||{}; }catch(e){}
-const keep=()=>{ try{ localStorage.setItem('pg_recover',JSON.stringify(done)); }catch(e){} };
-const root=document.getElementById('view-recover');
-function draw(k){
-  const g=G[k], keys=from?MAP[from]:Object.keys(G), d=done[k]||(done[k]=[]);
-  const box=(h,b,c='')=>`<div class="rv-box ${c}"><h3>${h}</h3>${b}</div>`;
-  const count=()=>`${d.filter(Boolean).length} من ${g.s.length}`;
-  root.innerHTML=`<button class="btn btn-ghost" data-back>→ ${from?'العودة إلى نتيجة السيناريو':'العودة للوحة التحكم'}</button>
-  <h1>🚑 دليل التعافي والاستجابة</h1><p>تعليمات لحادثة حقيقية. PhishGuard لا يصل إلى حساباتك ولا يطلب أي بيانات.</p>
-  <div class="rv-chips">${keys.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${G[x].t}</button>`).join('')}</div>
-  ${box(`${g.h?'🔴':'🟠'} الخطورة: ${g.sev}`,`<p><b>ماذا حدث؟</b> ${g.what}</p><p><b>ما المعرّض للخطر؟</b> ${g.risk}</p><div class="rv-tags">${g.k.map(x=>`<span>${x}</span>`).join('')}</div>`,'rv-sev '+(g.h?'h':''))}
-  ${box(`✅ خطواتك بالترتيب <small id="rvN">(${count()})</small>`,g.s.map((s,i)=>`<label class="rv-step ${s[0]==='!'?'u':''}"><i>${i+1}</i><span>${s.replace(/^!/,'')}</span><input type="checkbox" data-i="${i}" ${d[i]?'checked':''}></label>`).join(''))}
-  ${box('🔗 الروابط الرسمية',g.l.map(x=>`<a class="rv-link" href="${L[x][1]}" target="_blank" rel="noopener noreferrer">↗ ${L[x][0]}<small>${new URL(L[x][1]).hostname}</small></a>`).join(''))}
-  ${box('🗂️ احفظ الأدلة',`<p>${g.ev}</p>`)}${box('🛡️ الوقاية',`<p>${g.p}</p>`)}
-  ${box('⚠️ بصراحة',`<p>${g.n}</p><p><b>لا تشارك كلمات المرور أو رموز التحقق مع أي شخص، ولا تستخدم خدمات استرداد غير رسمية.</b></p>`,'rv-warn')}`;
-  root.onchange=e=>{ d[e.target.dataset.i]=e.target.checked; keep(); document.getElementById('rvN').textContent=`(${count()})`; };
-  root.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.k) draw(b.dataset.k); else if(from) showView('scenario'); else goHome(true); };
+G.phone={ev:'الرقم التسلسلي وIMEI ووقت ومكان الفقد.',p:'فعّل خدمة تحديد موقع الجهاز وقفل الشاشة.',n:'استرجاع الهاتف أو بياناته غير مضمون؛ المسح لا يمكن التراجع عنه.',l:['ios','and','kol']};
+G.wifi={ev:'اسم الشبكة ومكانها ووقت الاتصال.',p:'تجنّب العمليات البنكية على الشبكات العامة واستخدم بيانات الجوال.',n:'الاتصال وحده لا يعني بالضرورة أنك اختُرقت.',l:['nca']};
+G.black={ev:'كامل المحادثة، اسم الحساب ورابطه، أرقام الاتصال، وأي طلب دفع.',p:'لا ترسل صوراً أو بيانات حساسة لمن لا تثق به.',n:'أنت الضحية. الإبلاغ المبكر أفضل من محاولة إرضاء المبتز.',l:['kol','pol']};
+const MAP={1:['link','wa','file'],2:['site','mail'],3:['otp','card','sent'],4:['file','pwd'],5:['usb','virus'],6:['pwd','mail'],8:['leak','fake','hack','mail'],9:['child']};
+/* مسارات التعافي: لكل حادثة خطواتها الخاصة.
+   S(العنوان, التعليمات, {why:السبب, w:تحذير, u:عاجل, l:روابط, q:سؤال, o:[[الخيار, خطوات إضافية]], rep:زر قنوات الإبلاغ}) */
+const S=(t,how,x={})=>({t,how,...x});
+const N='<b>لا تفعل:</b> ';
+const sessEx='مثال على جهاز أو جلسة غير معروفة: نوع جهاز أو نظام لا تملكه (مثل Windows وأنت لا تستخدم إلا iPhone)، أو دولة لم تزرها، أو وقت دخول كنت فيه نائماً. إن كنت غير متأكد من جهاز فأخرجه؛ يمكنك الدخول مجدداً من أجهزتك المعروفة.';
+const menuEx='مثال على مكان القائمة (تختلف التسميات وقد تتغير): في حساب Google ← «الأمان» ← «أجهزتك»؛ وفي Instagram ← «مركز الحسابات» ← «كلمة المرور والأمان» ← «أين سجّلت الدخول».';
+const recEx='مثال للتحقق: هل رقم الهاتف المعروض (غالباً بآخر رقمين أو ثلاثة) هو رقمك الحالي؟ هل بريد الاسترداد بريدك؟ احذر من بريد يشبه بريدك بتغيير حرف، مثل <bdi>ahmed@gmail.com</bdi> و<bdi>ahmed@gmial.com</bdi>.';
+const appsEx='مثال: ألغِ ما لا تعرفه أو لم تعد تستخدمه، مثل لعبة أو أداة «من زار ملفك؟» أو «زيادة المتابعين» أو تطبيق جرّبته مرة واحدة ثم تركته.';
+const REP={rep:1};
+const bankCall=(extra)=>S('اتصل ببنكك الآن',['استخدم الرقم المطبوع على بطاقتك أو المعروض داخل تطبيق البنك الرسمي.',extra,'دوّن وقت المكالمة والرقم المرجعي.'],{u:1,why:'كل دقيقة قد تعني عملية جديدة.',w:'لا تتصل بأي رقم وصلك في رسالة، ولا تشارك OTP مع أي متصل.<br>'+N+'لا تحوّل أي مبلغ إضافي بحجة «استرداد» المبلغ أو «حماية» الحساب.'});
+const escalate=S('تابع اعتراضك وصعّده عند الحاجة',['تابع الطلب لدى البنك برقمك المرجعي.','إن لم يُعالج البنك شكواك فصعّدها إلى «ساما تهتم».'],{l:['sama'],w:'استرداد المال غير مضمون، ولا تدفع لأي جهة تعرض استرجاعه مقابل رسوم.'});
+const reportIt=(what,w)=>S('أبلغ الجهة المختصة',[`ابدأ ببلاغ عبر تطبيق «كلنا أمن» واختر أقرب فئة لحالتك، وأرفق ${what}.`,'إن لم تجد فئة مطابقة فاختر الأقرب أو استخدم الخدمة الحكومية المرتبطة في مركز الطوارئ.','احتفظ برقم البلاغ.'],w?{...REP,w}:REP);
+const cleanPass=S('غيّر كلمة المرور من جهاز موثوق',['اكتب عنوان الخدمة بنفسك أو افتح تطبيقها الرسمي.','اختر كلمة طويلة وفريدة لم تستخدمها من قبل (مثال: عبارة من أربع كلمات عشوائية أو أكثر، لا اسمك ولا تاريخ ميلادك)، واحفظها في مدير كلمات مرور.','غيّرها في كل موقع استخدمت فيه الكلمة القديمة.'],{w:'لا تعد استخدام الكلمة القديمة ولا نسخة قريبة منها.'});
+const mfa=S('فعّل المصادقة الثنائية',['من إعدادات الأمان فعّل «المصادقة الثنائية» أو «التحقق بخطوتين».','تطبيق المصادقة أفضل من الرسائل النصية إن كان متاحاً.','احفظ رموز الاسترداد في مكان آمن خارج الحساب (مثل مدير كلمات المرور أو ورقة تحتفظ بها في مكان مغلق).'],{why:'تمنع الدخول بكلمة المرور وحدها حتى لو عرفها غيرك.',w:N+'لا تشارك رموز الاسترداد أو رمز المصادقة مع أحد، ولا تحفظها في بريد الحساب نفسه أو في لقطة شاشة على جهاز مشتبه.'});
+
+const F={
+hack:[
+S('أمّن بريد الاسترداد أولاً',['افتح البريد المرتبط بالحساب من تطبيقه أو موقعه الرسمي.','غيّر كلمة مروره وأخرج الأجهزة غير المعروفة (أمثلتها في خطوة «أنهِ الجلسات غير المعروفة» لاحقاً).','احذف أي قاعدة إعادة توجيه لم تنشئها (مثال: قاعدة ترسل نسخة من كل رسائلك إلى عنوان لا تعرفه).'],{u:1,why:'من يتحكم ببريدك يستطيع إعادة تعيين حسابك من جديد بعد أن تستعيده.',l:['g','ms','ap'],
+ w:N+'لا تشارك رمز تحقق يصلك أثناء هذه الخطوات مع أي شخص، حتى لو ادّعى أنه «دعم» المنصة.',q:'هل تستطيع الدخول إلى البريد المرتبط؟',o:[['نعم، أدخل إليه',[]],['لا، لا أستطيع الدخول',[S('استرجع البريد قبل الحساب',['استخدم صفحة الاسترداد الرسمية لمزوّد البريد.','أجب عن الأسئلة من جهاز ومكان سبق أن استخدمتهما إن أمكن.','إن تعذّر استرجاعه فلا تعتمد عليه، وتابع الحساب عبر الهاتف أو دعم المنصة.'],{l:['grec','ms','ap'],w:'قد لا ينجح الاسترداد إذا تعذّر على المزوّد التحقق من ملكيتك.'})]]]}),
+S('استرد الوصول عبر المسار الرسمي',['ابدأ من تطبيق المنصة أو صفحتها الرسمية واختر «نسيت كلمة المرور» أو «حسابي مخترق».','اختر من الروابط أدناه ما يطابق خدمتك؛ خطوات الاسترداد تختلف من خدمة لأخرى.'],{l:['ig','sc','x','fb','grec','ms','ap'],
+ w:N+'لا تدفع لأي شخص أو «خدمة» تعرض استرجاع الحساب مقابل مال، ولا تفتح رابط استرداد وصلك في رسالة.',q:'ما وضعك الآن؟',o:[
+ ['ما زلت أستطيع الدخول',[S('ثبّت دخولك فوراً',['لا تسجّل الخروج من جهازك الموثوق.','انتقل مباشرة إلى تغيير كلمة المرور في الخطوة التالية.'])]],
+ ['لا أدخل، لكن بريدي أو هاتفي معي',[S('أعد تعيين كلمة المرور',['اطلب رمز أو رابط الاستعادة على بريدك أو هاتفك.','تأكد أن الرسالة من الخدمة نفسها قبل فتح رابطها.','أدخل الرمز في التطبيق أو الموقع الرسمي فقط.'],{w:'لا تعطِ رمز الاستعادة لأي شخص.'})]],
+ ['لا أستطيع الوصول للبريد ولا للهاتف',[S('ابحث عن خيار «لا أملك الوصول»',['في صفحة الاسترداد اختر «جرّب طريقة أخرى» أو ما يشابهها إن ظهرت.','إن ضاع رقمك فاطلب من مشغّل الاتصالات شريحة بديلة.','قدّم طلباً لدعم المنصة وأرفق ما يثبت ملكيتك: بريد سابق، تاريخ إنشاء الحساب، أجهزة استخدمتها.'],{w:'ليست كل منصة توفّر طريقة بديلة، والاسترداد غير مضمون.'})]],
+ ['المخترق غيّر بريد أو هاتف الاسترداد',[S('اعكس التغيير عبر التنبيه أو الدعم',['ابحث في بريدك عن رسالة «تم تغيير البريد/الرقم»؛ بعض الخدمات تتيح فيها التراجع.','تأكد من عنوان المرسل قبل الضغط.','إن لم تجدها فاستخدم مسار «حساب مخترق» أو دعم المنصة، واذكر البريد والرقم الأصليين.'],{u:1,w:'لا تتعامل مع من يعرض استرجاع الحساب مقابل مال.'})]]]}),
+S('غيّر كلمة المرور',['من إعدادات الأمان اختر «تغيير كلمة المرور».','استخدم كلمة طويلة وفريدة، ومن الأفضل توليدها بمدير كلمات مرور.','غيّرها أيضاً في كل موقع كررت فيه الكلمة القديمة.'],{why:'الكلمة المسرّبة تُجرَّب على مواقع أخرى.',w:N+'لا تعد استخدام كلمة المرور القديمة ولا نسخة قريبة منها (مثل إضافة رقم أو تغيير حرف).'}),
+S('أنهِ الجلسات غير المعروفة',['افتح «الأمان» ثم «الأجهزة» أو «الجلسات» أو «أين سجّلت الدخول».','راجع نوع الجهاز والموقع ووقت آخر نشاط.','سجّل خروج كل جهاز لا تعرفه، أو اختر «تسجيل الخروج من كل الأجهزة».',sessEx,menuEx],{why:'تغيير كلمة المرور وحده قد لا يُخرج المخترق من جلسة مفتوحة.',w:'الموقع المعروض تقريبي؛ اعتمد على نوع الجهاز ووقت الدخول أيضاً.<br>'+N+'لا توافق على أي طلب «تأكيد دخول» أو رمز يصلك أثناء ذلك إن لم تطلبه أنت.'}),
+S('افحص إعدادات الحساب',['بريد ورقم الاسترداد: احذف ما ليس لك.',recEx,'التطبيقات والمواقع المرتبطة: ألغِ ما لا تعرفه.',appsEx,'الاسم والصورة والمنشورات والرسائل: تراجع عما غيّره المخترق بعد توثيقه.'],{w:'صوّر التغييرات المشبوهة قبل حذفها؛ قد تحتاجها دليلاً.'}),
+mfa,
+S('نبّه معارفك وامنع التكرار',['أرسل لهم من وسيلة آمنة: «حسابي اختُرق؛ تجاهلوا أي طلب مال أو رموز أو روابط».','راجع كيف حدث الاختراق: رابط مزيف؟ كلمة مكررة؟ رمز شاركته؟','إن حدث احتيال أو انتحال فأبلغ عبر «كلنا أمن» واختر أقرب فئة لحالتك.'],{...REP,w:N+'لا تنشر اتهامات علنية ضد أشخاص، ولا ترسل رمزاً أو مالاً لمن يتواصل معك باسم «الدعم».'})
+],
+wa:[
+S('أعد تسجيل رقمك في واتساب',['افتح واتساب وأدخل رقمك.','أدخل رمز SMS المكوّن من 6 أرقام الذي يصلك.','هذا يُخرج الطرف الآخر من الحساب.'],{u:1,l:['wa'],w:'لا تشارك رمز التسجيل مع أحد حتى لو ادّعى أنه صديق أو دعم.'}),
+S('تعامل مع رمز التحقق بخطوتين',['قد يطلب واتساب رقماً سرياً (PIN).'],{w:N+'لا تدفع ولا تتواصل مع من يعرض «فك» الحساب أو تخطي الرقم السري مقابل مال.',q:'هل طُلب منك PIN لا تعرفه؟',o:[['لا، دخلت إلى حسابي',[]],['نعم، لا أعرفه',[S('انتظر ثم أعد المحاولة',['غالباً فعّله من استولى على الحساب.','انتظر 7 أيام ثم أعد المحاولة، أو أعد ضبطه عبر بريد الاسترداد إن كنت أضفته.'],{l:['wa'],w:'لا تحذف التطبيق مراراً ولا تطلب رموزاً متكررة.'})]],['لا يصلني رمز SMS',[S('تأكد من شريحتك',['تحقق أن الشريحة برقمك تعمل وتستقبل الرسائل.','إن توقفت فجأة فاتصل بمشغّل الاتصالات فوراً.'],{u:1,w:'استعادة الحساب تحتاج شريحة رقمك.'})]]]}),
+S('حذّر جهات اتصالك',['استخدم مكالمة أو وسيلة أخرى غير الحساب المسروق.','اطلب منهم تجاهل أي طلب مال أو رموز باسمك.','اطلب من مشرفي المجموعات الانتباه للرسائل.'],{u:1,why:'المحتال يستغل ثقة معارفك لسرقتهم أو سرقة حساباتهم.',w:N+'لا تطلب من أحد إرسال رمز وصله، ولا تشارك رمز التسجيل مع من يتصل بحجة مساعدتك.'}),
+S('أخرج الأجهزة المرتبطة',['افتح الإعدادات ثم «الأجهزة المرتبطة».','سجّل الخروج من كل جهاز لا تعرفه.','مثال على جهاز غير معروف: متصفح أو جهاز Windows لا تملكه، أو جهاز لا تذكر أنك ربطته (راجع «آخر نشاط» لكل جهاز).'],{w:N+'لا تمسح رمز QR يطلبه منك شخص آخر؛ ربط جهاز بحسابك يمنح صاحبه الوصول إلى رسائلك.'}),
+S('حصّن الحساب',['الإعدادات ← الحساب ← التحقق بخطوتين ← تفعيل.','اختر PIN لا يسهل تخمينه (مثال: لا 123456 ولا تاريخ ميلادك ولا آخر أرقام جوالك) وأضف بريد استرداد.'],{why:'يمنع تسجيل رقمك على جهاز آخر برمز SMS وحده.',w:N+'لا تشارك الـ PIN أو رمز التسجيل مع أحد، ولا تعد استخدام PIN قديماً عرفه غيرك.'}),
+reportIt('لقطات الرسائل المرسلة باسمك ورقم المحتال ووقت الحادثة')
+],
+mail:[
+S('استعد الدخول إلى البريد',['افتح موقع المزوّد بكتابة عنوانه بنفسك (مثال: اكتب <bdi>mail.google.com</bdi> أو <bdi>outlook.com</bdi> في المتصفح بدل الضغط على رابط وصلك).'],{u:1,why:'البريد مفتاح استعادة بقية حساباتك.',w:N+'لا تشارك رمز تحقق يصلك مع أحد، ولا تُدخل كلمة المرور من رابط في رسالة.',q:'هل تستطيع تسجيل الدخول؟',o:[['نعم',[]],['لا، تغيرت كلمة المرور',[S('استخدم صفحة الاسترداد الرسمية',['اختر مزوّدك من الروابط.','حاول من جهاز ومكان معتادين.','أجب بأقصى ما تعرف.'],{l:['grec','ms','ap'],w:'قد تفشل الاستعادة إذا لم يتمكن المزوّد من التحقق من ملكيتك.<br>'+N+'لا تعطِ رمز الاستعادة لأي شخص، ولا تدفع لمن يعرض استرجاع البريد.'})]],['لا، ولا أملك هاتف أو بريد الاسترداد',[S('جرّب البدائل ووثّق',['في صفحة الاسترداد اختر طريقة أخرى إن ظهرت.','إن كان بريد عمل أو دراسة فاطلب من قسم تقنية المعلومات استعادته.','غيّر البريد المسجّل في بنكك وحساباتك المهمة إلى بريد آمن.'],{l:['grec','ms','ap'],w:'الاسترداد غير مضمون بلا وسيلة تحقق.<br>'+N+'لا تدفع لأي جهة تعرض استرجاع البريد مقابل مال.'})]]]}),
+S('غيّر كلمة المرور وأنهِ الجلسات',['اختر كلمة فريدة وطويلة (مثال: عبارة من أربع كلمات عشوائية أو أكثر).','من قسم الأجهزة أو النشاط أخرج كل ما لا تعرفه.',sessEx,'مثال في Gmail: حساب Google ← «الأمان» ← «أجهزتك». وفي Outlook: حساب Microsoft ← «الأمان» ← «نشاط تسجيل الدخول» أو «الأجهزة». التسميات قد تتغير.'],{u:1,l:['g','ms','ap'],w:N+'لا تعد استخدام كلمة المرور القديمة ولا نسخة قريبة منها.'}),
+S('فتّش عن الأبواب الخلفية',['قواعد إعادة التوجيه والتصفية: احذف ما لم تنشئه (مثال: قاعدة تحوّل نسخة من كل رسالة إلى عنوان غريب، أو قاعدة تنقل رسائل البنك أو «إعادة تعيين كلمة المرور» إلى المحذوفات تلقائياً).','الردود التلقائية والتوقيع (مثال: توقيع أو رد تلقائي فيه رابط أو رقم لم تضعه).','التطبيقات المرتبطة وكلمات مرور التطبيقات. '+appsEx,'بريد ورقم الاسترداد. '+recEx],{why:'قد يستمر المخترق في استلام رسائلك حتى بعد تغيير كلمة المرور.',w:N+'لا تحذف قاعدة أو رسالة مشبوهة قبل تصويرها؛ قد تحتاجها دليلاً.'}),
+mfa,
+S('أمّن الحسابات المرتبطة',['ابدأ بالبنك ثم الشبكات الاجتماعية.','راجع رسائل «إعادة تعيين كلمة المرور» التي لم تطلبها (مثال: ابحث في الوارد والمحذوفات عن كلمات مثل «reset password» أو «إعادة تعيين» وانظر تواريخها).','نبّه من وصلتهم رسائل مشبوهة منك.','إن كان بريد عمل فأبلغ قسم الأمن أو تقنية المعلومات فوراً.'],{w:N+'لا تضغط رابطاً في رسالة «إعادة تعيين» لم تطلبها؛ افتح الخدمة بنفسك.'}),
+reportIt('الرسالة الأصلية وتنبيهات تسجيل الدخول')
+],
+fake:[
+S('وثّق الحساب المنتحل',['انسخ رابط الحساب واسم المستخدم.','صوّر الملف الشخصي والمنشورات والرسائل مع ظهور التاريخ.'],{w:N+'لا تدخل في جدال مع المنتحل، ولا ترسل له بيانات أو صوراً أو مالاً، ولا تحذف المحادثة معه قبل توثيقها.'}),
+S('أبلغ المنصة عن انتحال الشخصية',['من الملف المنتحل اختر «إبلاغ» ثم «انتحال شخصية».','اطلب من معارفك الإبلاغ عنه أيضاً.']),
+S('نبّه معارفك',['أخبرهم ألا يحوّلوا مالاً أو يرسلوا رموزاً لذلك الحساب.','انشر تنبيهاً من حسابك الحقيقي دون نشر اتهامات لأشخاص.'],{u:1,w:N+'لا تنشر اتهامات علنية ضد شخص بعينه؛ اكتفِ بالتنبيه بأن الحساب مزيّف.'}),
+S('قلّل ما يمكن نسخه',['أخفِ تاريخ الميلاد والهاتف والموقع.','اجعل قائمة المتابَعين والأصدقاء خاصة إن أمكن.']),
+S('حدد هل وقع ضرر',['انتحال الهوية يُبلّغ عنه حتى قبل وقوع خسارة.'],{q:'هل دفع أحد مالاً أو أُسيء إليك؟',o:[['لا',[]],['نعم، دُفع مال',[S('أوقف الخسارة',['اطلب ممن حوّل أن يتصل ببنكه فوراً.','اجمع الإيصالات وأرقام الحسابات.'],{u:1,l:['sama'],w:N+'لا تدفع ولا تحوّل مالاً إضافياً لأي جهة تعد بإرجاع المبلغ.'})]]]}),
+reportIt('رابط الحساب المنتحل ولقطات الشاشة',N+'لا تنشر اتهامات علنية، ولا ترسل صوراً أو بيانات للمنتحل أو لأي وسيط.')
+],
+leak:[
+S('حدد ما الذي انكشف',['ابحث عن اسمك وحساباتك وراجع ما يظهر للعامة.'],{w:N+'لا تشارك رمز تحقق يصلك مع أحد، ولا تضغط رابطاً في رسالة تدّعي أنها «تتحقق» من التسريب.',q:'ما أخطر ما تسرّب؟',o:[['كلمة مرور',[cleanPass,mfa]],['بيانات بنكية أو بطاقة',[bankCall('اطلب إيقاف البطاقة أو الخدمة المكشوفة.')]],['بيانات شخصية فقط',[]]]}),
+S('أغلق ما يمكن إغلاقه',['أخفِ تاريخ الميلاد والهاتف والموقع.','غيّر كلمات المرور وأسئلة الأمان المبنية على معلوماتك (مثال: سؤال «اسم مدرستك» أو «تاريخ ميلاد أمك» يمكن تخمينه من منشوراتك؛ استبدله بجواب عشوائي تحفظه في مدير كلمات المرور).','اطلب حذف المنشور من المنصة أو الموقع الناشر.'],{w:'ما نُسخ من الإنترنت قد لا يمكن حذفه.<br>'+N+'لا تعد استخدام كلمة المرور القديمة بعد تغييرها، ولا تدفع لمن يعرض «حذف» بياناتك.'}),
+S('استعد لرسائل مخصصة',['قد تصلك رسائل تذكر اسمك أو بياناتك لتبدو موثوقة.','تحقق من أي جهة عبر قناتها الرسمية.','لا تربط حساباتك ببعضها علناً.']),
+S('إن ظهر ابتزاز أو انتحال',['لا تدفع ولا ترسل شيئاً.','احفظ الأدلة وأبلغ عبر «كلنا أمن» واختر أقرب فئة لحالتك.','أبلغ المنصة عن أي حساب ينتحل شخصيتك.'],{...REP,w:N+'لا تدفع لمن يعرض حذف البيانات أو استرجاع الحساب، ولا تحذف الرسائل قبل حفظها.'})
+],
+pwd:[
+S('تأكد أن جهازك نظيف',['كيف انكشفت الكلمة؟'],{w:N+'لا تغيّر كلمات المرور من جهاز تشك بإصابته؛ قد تُسرق الكلمة الجديدة أيضاً. ولا تشارك رمز تحقق مع أحد.',q:'هل تشك ببرنامج خبيث في جهازك؟',o:[['لا',[]],['نعم أو لست متأكداً',[S('انتقل لجهاز نظيف',['لا تكتب أي كلمة مرور على الجهاز المشتبه.','افحصه ببرنامج حماية محدّث قبل استخدامه.'],{u:1,l:['ms']})]]]}),
+S('ابدأ بالأهم',['غيّر كلمة الحساب المتأثر: البريد أولاً ثم البنك (مثال: ابدأ ببريد الاسترداد الذي تصله رسائل إعادة التعيين، ثم تطبيق البنك والمحافظ الرقمية).','استخدم الموقع الرسمي لا رابط رسالة.'],{u:1,l:['g','ms','ap'],w:N+'لا تدفع لمن يعرض استرجاع الحساب، ولا تغيّر الكلمة من رابط في رسالة «تنبيه أمني».'}),
+S('أوقف إعادة الاستخدام',['غيّر الكلمة في كل موقع كررتها فيه.','استخدم مدير كلمات مرور ليولّد كلمة مختلفة لكل حساب.'],{w:'تغيير الكلمة لا يمحو ما نُسخ بالفعل من بياناتك.<br>'+N+'لا تعد استخدام الكلمة القديمة ولا نسخة قريبة منها.'}),
+S('أنهِ الجلسات النشطة',['من إعدادات الأمان أخرج الأجهزة غير المعروفة.',sessEx,menuEx,'راجع مدير كلمات المرور بحثاً عن دخول غير معروف (مثال: تنبيه «كلمة مرور مسرّبة» أو حساب لا تذكر أنك أنشأته).']),
+mfa
+],
+access:[
+S('تحقق من التنبيه بأمان',['لا تضغط الرابط داخل التنبيه.','افتح الخدمة من تطبيقها الرسمي وراجع سجل النشاط (مثال: «آخر نشاط» أو «أين سجّلت الدخول» في إعدادات الأمان).'],{w:N+'لا تضغط الرابط داخل التنبيه، ولا تشارك رمز التحقق الذي يصلك بعده مع أحد.',q:'هل الدخول منك؟',o:[['لست أنا أو لا أعرف',[]],['نعم، كان أنا',[S('تأكيد فقط',['قارن الجهاز والوقت.','إن تطابقا فلا يلزم إجراء، ويمكنك إكمال الدليل للتحصين.'])]]]}),
+S('أخرج الأجهزة غير المعروفة',['افتح «الأمان» ثم «الأجهزة» أو «الجلسات».','سجّل خروج ما لا تعرفه.',sessEx,menuEx],{u:1,l:['g','ms','ap'],w:'الموقع المعروض تقريبي؛ اعتمد على نوع الجهاز ووقت الدخول أيضاً.<br>'+N+'لا توافق على أي طلب «تأكيد دخول» أو رمز يصلك أثناء ذلك إن لم تطلبه أنت.'}),
+cleanPass,
+S('راجع وسائل الاسترداد',['بريد ورقم الاسترداد. '+recEx,'التطبيقات المرتبطة. '+appsEx,'أي تغيير لم تقم به (مثال: رسالة «تم تغيير بريد الاسترداد» أو «أُضيف رقم جديد» لا تذكر أنك طلبتها).'],{w:N+'لا تحذف تنبيهات الدخول أو رسائل التغيير قبل تصويرها؛ قد تحتاجها دليلاً، ولا تدفع لمن يعرض «تأمين» حسابك أو استرجاعه مقابل مال.'}),
+mfa
+],
+link:[
+S('أغلق الصفحة',['لا تضغط أي زر ولا توافق على أي إشعار أو تنزيل.'],{u:1,w:N+'لا تضغط أي زر داخل الصفحة (حتى «إلغاء» أو «إغلاق»)، ولا تتصل بأي رقم «دعم» يظهر فيها.'}),
+S('حدد ما حدث بعد الضغط',['الخطر يعتمد على ما فعلته بعده.'],{w:N+'لا تفتح الرابط أو الصفحة مجدداً «للتأكد»، ولا تُدخل كلمات مرور على الجهاز المشتبه.',q:'ماذا فعلت في الصفحة؟',o:[
+ ['فتحتها فقط',[]],
+ ['أدخلت كلمة مرور',[cleanPass,S('أنهِ الجلسات',['أخرج كل الأجهزة غير المعروفة وفعّل المصادقة الثنائية.',sessEx],{w:N+'لا تشارك رمز التحقق الذي يصلك أثناء ذلك مع أحد.'})]],
+ ['أدخلت بيانات بطاقة أو رمز',[bankCall('اطلب إيقاف البطاقة وأبلغ عن أي عملية لا تعرفها.')]],
+ ['نزل ملف',[S('لا تفتح الملف',['احذفه من التنزيلات.','إن فتحته فافصل الإنترنت وافحص الجهاز.'],{u:1,l:['ms'],w:N+'لا تفتح الملف «للتأكد»، ولا ترسله لأحد.'})]]]}),
+S('حدّث وافحص',['حدّث المتصفح والنظام.','شغّل فحصاً ببرنامج حماية موثوق عند أي سلوك غريب (مثال: Microsoft Defender على Windows).'],{w:N+'لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة، ولا تحمّل «برنامج حماية» من إعلان.'}),
+S('أبلغ واحظر',['احظر المرسل واستخدم زر «الإبلاغ عن تصيّد» إن وجد.','رسائل الاحتيال النصية أرسلها إلى 330330.'],{l:['sms'],w:N+'لا ترد على المرسل ولا تضغط «إلغاء الاشتراك» داخل رسالة مشبوهة.'})
+],
+otp:[
+S('حدد نوع الرمز',['الرمز قد يُتم دخولاً أو عملية باسمك خلال دقائق.'],{u:1,w:N+'لا تشارك أي رمز آخر يصلك الآن مع أي متصل أو محادث، حتى لو ادّعى أنه من البنك أو الدعم.',q:'لأي خدمة كان الرمز؟',o:[
+ ['البنك أو البطاقة',[bankCall('أخبرهم أنك شاركت رمز تحقق، واطلب إيقاف البطاقة أو الخدمة المتأثرة.'),S('راجع العمليات واعترض',['راجع آخر العمليات والمستفيدين المضافين (مثال: مستفيد أُضيف في وقت لا تذكره، أو تحويل بمبلغ لا تعرفه).','أبلغ عن كل عملية لم تنفذها واطلب التحقيق.'],{l:['sama'],w:N+'لا تحذف رسائل البنك أو الإيصالات.'})]],
+ ['واتساب',[S('أعد تسجيل رقمك',['افتح واتساب وأدخل رقمك ثم رمز SMS الجديد.','فعّل التحقق بخطوتين.'],{u:1,l:['wa'],w:N+'لا تشارك رمز SMS الجديد مع أحد.'})]],
+ ['أبشر أو خدمة حكومية',[S('أمّن حسابك من القناة الرسمية',['غيّر كلمة المرور من التطبيق أو الموقع الرسمي.','تواصل مع دعم الخدمة وراجع آخر العمليات.'],{u:1,w:N+'لا تتصل برقم «دعم» وصلك في رسالة؛ استخدم الرقم من التطبيق أو الموقع الرسمي.'})]],
+ ['حساب آخر',[cleanPass,S('أنهِ الجلسات',['أخرج الأجهزة غير المعروفة وراجع وسائل الاسترداد.',sessEx,recEx])]]]}),
+S('اقطع التواصل',['أنهِ المكالمة أو المحادثة.','احظر الرقم بعد حفظه.'],{w:'قد يتصل بك مجدداً منتحلاً صفة البنك ليأخذ رمزاً آخر.<br>'+N+'لا تحذف المحادثة أو سجل المكالمات قبل توثيقهما.'}),
+S('أرسل الرسالة إلى 330330',['ينطبق على رسائل الاحتيال النصية.'],{l:['sms'],w:N+'لا تحذف الرسالة قبل إرسالها إلى 330330 وتصويرها.'}),
+reportIt('رقم المتصل والرسائل ووقت المكالمة',N+'لا تحوّل مالاً إضافياً لأي جهة تعدك باسترداد المبلغ.')
+],
+site:[
+S('افتح الموقع الحقيقي',['اكتب العنوان بنفسك أو استخدم التطبيق الرسمي.'],{u:1,w:'لا تعد إلى الرابط المزيف حتى لو طلب «التأكيد».<br>'+N+'لا تشارك رمز تحقق يصلك الآن إلا إن كنت أنت من بدأ الدخول إلى الموقع الحقيقي.'}),
+S('غيّر كلمة المرور حالاً',['استخدم كلمة جديدة فريدة (مثال: عبارة من أربع كلمات عشوائية أو أكثر).'],{u:1,w:N+'لا تعد استخدام الكلمة القديمة ولا نسخة قريبة منها، ولا تغيّرها من الرابط المزيف.',q:'هل تستطيع الدخول؟',o:[['نعم',[]],['لا، غُيّرت الكلمة',[S('استرد الحساب رسمياً',['اختر «نسيت كلمة المرور».','إن تغيّر بريد أو هاتف الاسترداد فاستخدم دليل «تم اختراق حسابي».'],{l:['grec','ms','ap','ig'],w:N+'لا تدفع لمن يعرض استرجاع الحساب.'})]]]}),
+S('غيّرها حيث تكررت',['كل موقع استخدمت فيه الكلمة نفسها (مثال: ابدأ بالبريد، ثم البنك والمحافظ الرقمية، ثم حسابات التسوق والتواصل).'],{w:N+'لا تعد استخدام الكلمة القديمة في أي موقع ولو بتعديل بسيط.'}),
+S('أنهِ الجلسات',['أخرج الأجهزة غير المعروفة.',sessEx,'راجع وسائل الاسترداد. '+recEx],{w:N+'لا تشارك رمز تحقق يصلك أثناء ذلك مع أحد.'}),
+mfa,
+S('أبلغ عن الموقع المزيف',['احفظ رابط الصفحة ولقطة لها.','أبلغ عبر «كلنا أمن» واختر أقرب فئة لحالتك، وأرسل رسالة الاحتيال النصية إلى 330330.'],{rep:1,l:['sms'],w:N+'لا تفتح الرابط المزيف من جديد لتجربته أو تصويره؛ انسخه دون فتحه.'})
+],
+sus:[
+S('لا تتفاعل',['لا تضغط ولا ترد ولا تحمّل مرفقاً.'],{u:1,w:N+'لا تشارك أي رمز OTP، ولا تحوّل مالاً، حتى لو بدت الرسالة من جهة معروفة.'}),
+S('تحقق من الجهة',['افتح تطبيق الجهة أو اتصل برقمها الرسمي (مثال: إن ادّعت الرسالة أنها من بنكك فافتح تطبيق البنك وانظر هل فيه إشعار مطابق، أو اتصل بالرقم المطبوع على بطاقتك).','علامات الخطر: استعجال، تهديد، جائزة، طلب رمز أو دفع.'],{w:N+'لا تتصل بالرقم الموجود في الرسالة نفسها، ولا تفتح رابطها للتحقق.',q:'كيف وصلتك؟',o:[['رسالة نصية',[S('أرسلها إلى 330330',['انسخ نص الرسالة أو أعد توجيهها إلى 330330.'],{l:['sms']})]],['بريد إلكتروني',[S('أبلغ من داخل البريد',['استخدم «الإبلاغ عن تصيّد».','في العمل أبلغ قسم الأمن المعلوماتي.'])]],['تطبيق محادثة أو تواصل',[S('أبلغ من داخل التطبيق',['اختر «إبلاغ» على المحادثة.'])]]]}),
+S('احظر واحذف',['احظر المرسل ثم احذف الرسالة بعد الإبلاغ.'],{w:'إن كنت قد ضغطت أو أدخلت بيانات فانتقل إلى دليل «ضغطت رابط تصيّد».<br>'+N+'لا تحذف الرسالة قبل الإبلاغ عنها وتصويرها إن احتجتها دليلاً.'})
+],
+black:[
+S('تأكد من سلامتك أولاً',['عند تهديد أو خطر مباشر على سلامتك (منطقة المدينة المنورة) اتصل بالطوارئ 911.','أخبر شخصاً تثق به؛ لا تواجه الأمر وحدك.'],{u:1,why:'أنت الضحية، والمسؤولية على المبتز.',w:N+'لا تدفع ولا ترسل صوراً أو بيانات، ولا تنشر شيئاً علناً، في أثناء ذلك.'}),
+S('لا تدفع ولا ترسل شيئاً',['لا مال، لا صور، لا رموز، لا بيانات.','لا تتفاوض ولا تهدده بالمقابل.'],{u:1,w:'الدفع لا يضمن توقف الابتزاز، وقد يتبعه طلب آخر.<br>'+N+'لا ترسل صوراً أو بيانات أو رموزاً حتى لو هدد بنشر شيء.'}),
+S('احفظ الأدلة قبل الحظر',['صوّر المحادثة كاملة مع التواريخ.','اسم الحساب ورابطه وأرقام الاتصال.','أي طلب دفع أو رقم حساب.'],{w:'لا تحذف المحادثة، ولا تنشر اتهامات علنية.'}),
+S('أبلغ عبر «كلنا أمن»',['ارفع البلاغ واختر أقرب فئة لحالتك، وأرفق الأدلة.','احتفظ برقم البلاغ.'],{u:1,rep:1,w:N+'لا تحذف المحادثة قبل رفع البلاغ، ولا ترسل الأدلة لأحد غير الجهة المختصة.'}),
+S('أمّن حساباتك',['راجع الخصوصية وأخفِ قوائم المعارف (مثال: اجعل الحساب خاصاً، واجعل قائمة المتابَعين والأصدقاء «أنا فقط»، وقيّد من يستطيع مراسلتك).','غيّر كلمات المرور وفعّل المصادقة الثنائية.'],{w:N+'لا تدفع لمن يعرض استعادة حساباتك أو «حمايتها» مقابل مال.',q:'هل يملك المبتز حسابك؟',o:[['لا',[]],['نعم',[S('استرد الحساب',['استخدم مسار الاسترداد الرسمي للمنصة.'],{l:['ig','sc','x','fb','grec']})]]]}),
+S('بعد البلاغ',['احظر المبتز وأبلغ المنصة عنه.','تابع بلاغك ولا تتفاوض.','اطلب دعماً ممن تثق بهم؛ الإبلاغ المبكر أفضل من محاولة إرضاء المبتز.'],{w:N+'لا تنشر اتهامات علنية، ولا ترسل صوراً أو بيانات لأي طرف جديد يعرض «المساعدة».'})
+],
+file:[
+S('لا تفتح الملف',['ولا تُدخل كلمات مرور على الجهاز حتى تتأكد.'],{u:1,w:N+'لا تفتح الملف، ولا تُدخل كلمات مرور على الجهاز، ولا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة.',q:'هل فتحت الملف؟',o:[['لا',[S('احذفه',['احذفه من التنزيلات وسلة المحذوفات.'],{w:N+'لا تفتح الملف قبل حذفه «للتأكد».'})]],['نعم',[S('افصل الإنترنت',['أوقف Wi-Fi وافصل الكابل.'],{u:1,w:N+'لا تُدخل كلمات مرور على هذا الجهاز بعد الآن حتى يُفحص.'}),S('غيّر كلماتك من جهاز نظيف',['ابدأ بالبريد والبنك وأنهِ الجلسات (مثال: افتح «الأجهزة» في حساب البريد وأخرج ما لا تعرفه).'],{l:['g','ms','ap'],w:N+'لا تغيّرها من الجهاز المشتبه نفسه.'})]]]}),
+S('افحص الجهاز',['شغّل فحصاً كاملاً ببرنامج حماية موثوق ومحدّث (مثل Microsoft Defender).','اعزل أو احذف ما يكتشفه.'],{l:['ms'],w:'لا ترسل الملف المشبوه لأحد.<br>'+N+'لا تفتح الملف مجدداً، ولا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة.'}),
+S('راقب وأعد البناء عند الحاجة',['استمرار الأعراض يستدعي مختصاً، وقد يلزم إعادة تثبيت النظام.','استرجع ملفاتك من نسخة سبقت الإصابة.','حمّل من المتاجر والمواقع الرسمية فقط.'],{w:N+'لا تستعد ملفاتك من نسخة قد تكون مصابة، ولا تعد فتح الملف المشبوه.'})
+],
+virus:[
+S('افصل الجهاز عن الإنترنت',['أوقف Wi-Fi وافصل الكابل.'],{u:1,why:'يقطع تواصل البرنامج الخبيث مع مشغّله.',w:N+'لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة، ولا تثبّت برنامجاً يطلب منك شخص تثبيته عن بُعد، ولا تعد فتح أي ملف أو فلاشة مشتبه بها.'}),
+S('توقف عن إدخال بياناتك',['لا كلمات مرور ولا بطاقات على هذا الجهاز.','لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة.'],{u:1,w:N+'لا تُدخل كلمات مرور أو بيانات بطاقة على هذا الجهاز، ولا تشارك رمز تحقق.'}),
+S('شغّل فحصاً كاملاً',['استخدم برنامج حماية موثوقاً ومحدّثاً؛ قد تحتاج اتصالاً قصيراً لتحديثه.','اعزل أو احذف ما يكتشفه.'],{l:['ms','nca'],w:N+'لا تحمّل «برنامج حماية» من نافذة منبثقة أو إعلان؛ استخدم المتجر الرسمي أو برنامج النظام.'}),
+S('غيّر كلماتك من جهاز نظيف',['البريد ثم البنك ثم بقية الحسابات.','أنهِ الجلسات النشطة.',sessEx],{l:['g','ms','ap'],w:N+'لا تغيّر كلماتك من هذا الجهاز قبل أن تتأكد من نظافته.'}),
+S('قيّم النتيجة',['الملفات المشفّرة أو المسروقة قد لا تُستعاد.'],{q:'هل اختفت الأعراض؟',o:[['نعم',[S('حدّث واستمر بالمراقبة',['حدّث النظام والبرامج وأنشئ نسخة احتياطية.'])]],['لا',[S('استعن بمختص',['قد يلزم إعادة تثبيت النظام.','استرجع ملفاتك من نسخة سبقت الإصابة.'])]]]})
+],
+phone:[
+S('فعّل وضع الفقدان من جهاز آخر',['استخدم خدمة تحديد الموقع الرسمية لنظام هاتفك.','اقفل الجهاز.'],{u:1,l:['ios','and'],w:'لا تذهب لاستعادته بنفسك.<br>'+N+'لا تشارك رمز تحقق يصلك، ولا تضغط رابطاً في رسالة تدّعي أنها «تم العثور على هاتفك» وتطلب رمزاً أو بياناتك.'}),
+S('أوقف الشريحة',['اتصل بمشغّل الاتصالات لإيقافها واستخراج بديلة.'],{u:1,why:'رموز التحقق تصل إلى رقمك.',w:N+'لا تعتمد على رسالة تدّعي أنها من المشغّل؛ اتصل بخدمة العملاء من رقم موثوق.'}),
+S('أبلغ البنك',['اطلب إيقاف المحافظ وتطبيق البنك على الهاتف.','راجع العمليات الأخيرة.'],{u:1,w:'لا تتصل بأي رقم وصلك في رسالة، ولا تشارك OTP مع أي متصل.<br>'+N+'لا تحوّل مالاً لأي جهة تدّعي أنها وجدت هاتفك.'}),
+S('أمّن حساباتك',['غيّر كلمة مرور البريد والحساب السحابي.','أزل الهاتف المفقود من الجلسات الموثوقة بعد محاولة تحديد موقعه (مثال: في حساب Google أو Apple ابحث في قائمة الأجهزة عن هاتفك واختر إزالته أو «تسجيل الخروج»).'],{l:['g','ap','ms'],w:N+'لا تعد استخدام كلمات المرور القديمة، ولا تدفع لمن يعرض إعادة الهاتف أو بياناته.'}),
+S('قدّم بلاغاً بالسرقة',['جهّز الرقم التسلسلي و IMEI ووقت ومكان الفقد.'],{...REP,w:N+'لا تدفع لأي شخص يعرض إعادة الهاتف أو بياناته مقابل مال.'}),
+S('قرار المسح',['المسح يحمي بياناتك لكنه لا يمكن التراجع عنه.'],{w:N+'لا تمسح الجهاز قبل أن تدوّن الرقم التسلسلي وIMEI وتبلّغ عن السرقة.',q:'هل فقدت الأمل في استعادته؟',o:[['ليس بعد',[]],['نعم',[S('امسح الجهاز عن بُعد',['نفّذه من الخدمة الرسمية لنظامك.'],{l:['ios','and'],w:'بعد المسح قد تتعذر متابعة موقعه.'})]]]})
+],
+usb:[
+S('أزل الفلاشة',['لا تفتح أي ملف منها.'],{u:1,why:'قد تنفّذ أوامر بمجرد توصيلها.',w:N+'لا تفتح أي ملف منها، ولا توصّلها بجهاز آخر «لتجربتها».'}),
+S('افصل الجهاز عن الشبكة',['أوقف Wi-Fi وافصل الكابل.'],{u:1,w:N+'لا تُدخل كلمات مرور على الجهاز المشتبه قبل فحصه.',q:'أين حدث ذلك؟',o:[['في العمل أو المدرسة',[S('سلّمها لقسم الأمن',['أبلغ قسم تقنية المعلومات فوراً وسلّمهم الفلاشة.','اتبع تعليماتهم قبل أي إجراء.'],{u:1})]],['في المنزل',[]]]}),
+S('أجرِ فحصاً أمنياً كاملاً',['استخدم برنامج حماية محدّثاً.'],{l:['ms','nca'],w:'الفحص النظيف لا يضمن سلامة الجهاز تماماً.'}),
+S('راقب الجهاز',['برامج أو نوافذ أو حسابات مستخدمين جديدة (مثال: برنامج لا تذكر تثبيته، أو نافذة تفتح وحدها، أو حساب مستخدم لم تنشئه).','عند أي مؤشر إصابة غيّر كلمات المرور من جهاز نظيف.'],{w:N+'لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة، ولا تغيّر كلمات المرور من هذا الجهاز قبل فحصه.'})
+],
+wifi:[
+S('افصل الاتصال',['احذف الشبكة من الشبكات المحفوظة.','استخدم بيانات الجوال.'],{u:1,why:'الاتصال وحده لا يعني بالضرورة أنك اختُرقت.',w:N+'لا تُدخل كلمات مرور أو بيانات بطاقة في أي صفحة تظهر بعد الاتصال بهذه الشبكة.'}),
+S('احذف ما أضافته الشبكة',['أي شهادة أو ملف تعريف طلبت الشبكة تثبيته (مثال: صفحة «تحميل شهادة الأمان» أو «تحديث المتصفح» ظهرت بعد الاتصال؛ ابحث في الإعدادات عن «ملفات التعريف» أو «الشهادات» واحذف ما لا تعرفه).','حدّث النظام والمتصفح.'],{w:N+'لا تثبّت أي شهادة أو برنامج أو ملف تعريف تطلبه شبكة عامة، ولا تفتح ملفاً حمّلته من صفحة الشبكة.'}),
+S('راجع ما أدخلته',['فكّر فيما كتبته أثناء الاتصال (مثال: تسجيل دخول بنكي أو بريد أو متجر، أو رقم بطاقة دفعتها).'],{w:N+'لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة، ولا تعد الاتصال بهذه الشبكة.',q:'هل أدخلت كلمة مرور أو بطاقة؟',o:[['لا',[]],['كلمة مرور',[cleanPass]],['بيانات بطاقة',[bankCall('اطلب مراجعة البطاقة وإيقافها عند الحاجة.')]]]}),
+S('راجع الجلسات',['أخرج الأجهزة غير المعروفة.',sessEx,'تجنّب العمليات البنكية على الشبكات العامة.'],{l:['nca'],w:N+'لا تشارك رمز تحقق يصلك أثناء ذلك مع أحد.'})
+],
+sent:[
+bankCall('اطلب إيقاف الحوالة أو تتبعها، وأبلغهم أنها احتيال.'),
+S('أوقف أي تحويل آخر',['لا تدفع «رسوم استرجاع» أو «ضريبة إفراج».','اقطع التواصل مع المحتال.'],{u:1,w:'كثيراً ما يعود المحتال بعرض استرداد المال مقابل دفعة جديدة.'}),
+S('اجمع الأدلة',['إيصال التحويل ورقم العملية.','اسم المستلم ورقم حسابه.','المحادثات ورقم المتصل.'],{w:'لا تحذف الرسائل أو الإيصالات.'}),
+reportIt('الإيصالات والمحادثات ورقم الحساب المستلم',N+'لا تحوّل مالاً إضافياً لـ«استرداد» المبلغ، ولا تحذف الرسائل أو الإيصالات.'),
+escalate
+],
+card:[
+S('أوقف البطاقة',['من تطبيق البنك اختر البطاقة ثم «إيقاف» أو «تجميد».','إن لم تجد الخيار فاتصل بالبنك.'],{u:1,w:N+'لا تعطِ بيانات البطاقة أو OTP لمن يتصل بك «لتأكيد الإيقاف»؛ الإيقاف يتم من تطبيق البنك.'}),
+bankCall('أبلغهم أن بيانات البطاقة انكشفت.'),
+S('راجع العمليات',['افحص كل عملية حديثة ولو بمبلغ صغير (مثال: خصم صغير من متجر أو اشتراك لا تعرفه؛ المحتال يجرّب أحياناً بمبلغ بسيط أولاً).'],{w:N+'لا تحذف رسائل البنك أو الإيصالات.',q:'هل توجد عملية لا تعرفها؟',o:[['لا',[]],['نعم',[S('اعترض على العملية',['قدّم اعتراضاً لدى البنك لكل عملية.','اطلب رقماً مرجعياً.'],{u:1}),escalate]]]}),
+S('اطلب بطاقة جديدة',['حدّث بطاقتك في الخدمات الموثوقة فقط (مثال: الاشتراكات المتكررة والمتاجر التي تثق بها، بعد استلام البطاقة الجديدة).','احذفها من المتاجر والمواقع المشبوهة.'],{w:N+'لا تعطِ بيانات البطاقة الجديدة أو OTP لمن يتصل بك.'}),
+reportIt('الرسائل أو الروابط التي أُخذت منها البيانات',N+'لا تفتح الرابط المشبوه لتصويره؛ انسخه نصاً أو صوّر الرسالة دون الضغط عليه.')
+],
+txn:[
+bankCall('أبلغ عن العملية غير المصرح بها واطلب إيقاف البطاقة أو الخدمة المتأثرة.'),
+S('اعترض على العملية',['اطلب فتح اعتراض وتحقيق.','سجّل رقم العملية والمبلغ والتاريخ والرقم المرجعي.','اسأل عن المدة والمستندات المطلوبة.'],{u:1,w:N+'لا تحذف الرسائل أو الإيصالات المرتبطة بالعملية.'}),
+S('أمّن الدخول المصرفي',['غيّر كلمة مرور الخدمة المصرفية من جهاز موثوق.','راجع الأجهزة والمستفيدين المضافين (مثال: مستفيد أُضيف في وقت لا تذكره، أو جهاز مسجّل لا تملكه).'],{w:N+'لا تشارك OTP مع أي متصل، ولا تغيّر كلمة المرور من رابط وصلك في رسالة.',q:'هل شاركت رمزاً أو بيانات مع أحد؟',o:[['لا',[]],['نعم',[S('أبلغ البنك بما شاركته',['اذكر ما شاركته ومتى؛ يساعد ذلك في الحماية والتحقيق.'])]]]}),
+reportIt('كشف العملية والرسائل المرتبطة',N+'لا تحوّل مالاً إضافياً لأي جهة تعدك باسترداد المبلغ.'),
+escalate
+],
+family:[
+S('تواصل معه هاتفياً',['لا تعتمد على رسائل الحساب المخترق.'],{u:1,w:'لا تنفّذ أي طلب مال أو رموز يصل من الحساب.'}),
+S('ساعده على الاسترداد من جهازه',['افتح معه صفحة المنصة الرسمية.','دعه يُدخل الرموز بنفسه دون أن تأخذها.'],{l:['ig','sc','x','fb','grec','wa'],w:N+'لا تأخذ رمز الاسترداد منه ولا تدخله بنفسك، ولا تدفع لمن يعرض استرجاع الحساب.',q:'هل يستطيع الوصول لبريده أو هاتفه؟',o:[['نعم',[]],['لا',[S('استرجعوا وسيلة التحقق أولاً',['شريحة بديلة من مشغّل الاتصالات، أو استرداد البريد.','ثم دعم المنصة مع ما يثبت الملكية.'],{l:['grec','ms','ap'],w:'الاسترداد غير مضمون.'})]]]}),
+S('أمّنوا الحساب',['كلمة مرور جديدة فريدة (مثال: عبارة من أربع كلمات عشوائية أو أكثر).','إنهاء الجلسات غير المعروفة. '+sessEx,'المصادقة الثنائية.'],{w:N+'لا تعيدوا استخدام كلمة المرور القديمة، ولا تشاركوا رمز التحقق مع أحد.'}),
+S('نبّه العائلة',['أبلغوا المقربين بتجاهل أي رسائل غريبة من الحساب.']),
+reportIt('لقطات الرسائل المرسلة من الحساب')
+],
+child:[
+S('طمئن الطفل',['قل له: ليس ذنبك، وإخبارك لنا تصرّف صحيح.','استمع دون لوم أو عقاب أو مصادرة مفاجئة.'],{u:1,w:'عند خطر مباشر على الطفل (منطقة المدينة المنورة) اتصلوا بالطوارئ 911.<br>'+N+'لا تعاقب الطفل، ولا تحذف المحادثة أو حسابه قبل توثيق ما جرى.'}),
+S('أوقفوا التواصل',['لا رد، ولا مال، ولا صور.'],{u:1,w:N+'لا تدفعوا ولا ترسلوا صوراً أو بيانات، ولا ترد على المتحرش باسم الطفل، ولا تحذفوا المحادثة قبل توثيقها.'}),
+S('وثّقوا ثم احظروا',['اسم المستخدم والرسائل والتواريخ.','احظروا الحساب وأبلغوا عنه داخل اللعبة أو التطبيق.'],{w:'لا تعيدوا نشر أي صور للطفل أو تمريرها.<br>'+N+'لا تحذفوا المحادثة قبل تصويرها، ولا تنشروا اتهامات علنية.'}),
+S('أبلغوا الجهات المختصة',['عبر تطبيق «كلنا أمن» مع اختيار أقرب فئة لحالتكم.','وللإيذاء الأسري 1919.'],{u:1,rep:1,l:['fam'],w:N+'لا ترسلوا صور الطفل أو المحادثات إلا للجهة المختصة، ولا تنشروا اتهامات علنية.'}),
+S('أمّنوا حسابه',['كلمة مرور جديدة.','فعّلوا الرقابة الأبوية وإعدادات الخصوصية (مثال: اجعلوا الحساب خاصاً، وقيّدوا الرسائل والدعوات على الأصدقاء المعروفين، واستخدموا أدوات النظام مثل Family Link أو Screen Time).','أوقفوا المراسلة من الغرباء.'],{w:N+'لا تحذفوا حساب الطفل أو محادثاته قبل توثيقها.'}),
+S('تابعوا معه',['حوار مفتوح: لا أسرار مع الغرباء.','راقبوا تغيّر المزاج أو النوم، واطلبوا دعم مختص عند الحاجة.'])
+],
+idk:[
+S('دوّن ما لاحظته',['ماذا حدث ومتى وعلى أي جهاز أو حساب.'],{w:'لا تحذف شيئاً.<br>'+N+'لا تفتح ملفاً أو فلاشة مشبوهة مجدداً، ولا تُدخل كلمات مرور على جهاز تشك فيه.'}),
+S('حدد ما تأثر',['اختر الأقرب.'],{q:'أين ترى الأثر؟',o:[
+ ['المال أو البطاقة',[bankCall('اسأل عن أي عملية أو دخول حديث لا تعرفه.')]],
+ ['الجهاز يتصرف بغرابة',[S('افصله وافحصه',['افصل الإنترنت وشغّل فحصاً كاملاً.','لا تُدخل كلمات مرور عليه.'],{u:1,l:['ms'],w:N+'لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة.'})]],
+ ['حساب أو تنبيه دخول',[cleanPass,S('أنهِ الجلسات',['أخرج الأجهزة غير المعروفة.',sessEx],{l:['g','ms','ap'],w:N+'لا تشارك رمز تحقق يصلك أثناء ذلك مع أحد.'})]],
+ ['لا أثر واضح',[S('راقب',['راجع تنبيهات الدخول وكشف الحساب خلال الأيام القادمة.'])]]]}),
+S('حصّن الأساسيات',['حدّث النظام.','فعّل المصادقة الثنائية على البريد والبنك.'],{l:['nca']}),
+S('متى تبلّغ؟',['عند خسارة مالية أو تهديد أو انتحال أو دخول مؤكد، أبلغ عبر «كلنا أمن» واختر أقرب فئة لحالتك.'],REP)
+]};
+const I=[
+['hack','a','🔓','تم اختراق حسابي',2,'social','acc',2,'فقدت السيطرة على أحد حساباتك أو تغيّرت بياناته.','مخترق تهكير انستقرام سناب'],
+['wa','a','💬','سُرق حساب واتساب',2,'wa','acc',1,'سجّل شخص آخر رقمك في واتساب على جهازه.','واتس وتساب انسرق'],
+['mail','a','📧','اختُرق بريدي الإلكتروني',3,'mail','acc',2,'وصل غيرك إلى بريدك، وهو مفتاح استعادة بقية حساباتك.','ايميل جيميل اوتلوك'],
+['fake','a','🎭','شخص ينتحل شخصيتي',1,'osint','black',8,'حساب يستخدم اسمك أو صورك.','انتحال حساب مزيف وهمي'],
+['leak','a','📂','تسرّبت معلوماتي الشخصية',1,'osint','acc',8,'بياناتك متاحة لمن لا ينبغي له.','تسريب بيانات هوية'],
+['pwd','a','🔑','انكشفت كلمة مروري',2,'pass','acc',6,'كلمة مرورك معروفة لغيرك.','باسورد الرقم السري تسريب'],
+['access','a','👤','دخول غير مصرح إلى حسابي',2,'pass','acc',6,'ظهر تنبيه دخول أو نشاط لم تقم به.','تسجيل دخول جهاز غريب'],
+['link','p','🔗','ضغطت رابط تصيّد',1,'mal','dev',1,'فتحت رابطاً مشبوهاً. الخطر يعتمد على ما فعلته بعده.','رابط رسالة فتحت'],
+['otp','p','🔢','شاركت رمز OTP أو التحقق',3,'bank','money',3,'قد يُتم المحتال دخولاً أو عملية باسمك خلال دقائق.','رمز تفعيل كود'],
+['site','p','🌐','أدخلت كلمة مروري في موقع مزيف',3,'pass','acc',2,'وصلت كلمة المرور إلى المهاجم.','صفحة مزورة تسجيل دخول'],
+['sus','p','✉️','وصلتني رسالة مشبوهة',0,'bank','money',2,'استلمت رسالة ولم تتفاعل معها بعد.','ايميل sms مشبوه'],
+['black','p','⛓️','أتعرض للابتزاز أو التهديد',3,'black','black',9,'شخص يهددك بنشر معلومات أو صور أو بإيذائك.','ابتزاز تهديد صور فضيحة'],
+['file','d','📥','حمّلت ملفاً مشبوهاً',2,'mal','dev',4,'ملف من مصدر غير موثوق على جهازك.','برنامج تنزيل ملف'],
+['phone','d','📱','سُرق هاتفي',3,'phone','acc',6,'هاتفك بما فيه من حسابات في يد غيرك.','جوال ضاع سرقة'],
+['usb','d','🔌','وصلت فلاشة مجهولة',2,'usb','dev',5,'جهاز تخزين غير معروف وُصل بجهازك.','usb ذاكرة'],
+['virus','d','🦠','أشك ببرمجية خبيثة في جهازي',2,'mal','dev',4,'سلوك غريب: نوافذ أو برامج لا تعرفها أو تنبيهات.','فيروس بطء اختراق الجهاز'],
+['wifi','d','📶','اتصلت بشبكة Wi-Fi مشبوهة',1,'wifi','dev',1,'اتصلت بشبكة قد يراقبها غيرك.','واي فاي شبكة عامة'],
+['sent','f','💸','حوّلت مالاً لمحتال',3,'bank','money',3,'أرسلت مبلغاً إلى جهة احتيالية.','تحويل نصب احتيال فلوس'],
+['card','f','💳','سُرقت بيانات بطاقتي',3,'bank','money',3,'بيانات بطاقتك لدى غيرك.','مدى فيزا بطاقة'],
+['txn','f','🧾','عملية بنكية لا أعرفها',3,'bank','money',3,'ظهرت عملية لم تنفّذها.','خصم سحب حسابي'],
+['family','o','👪','اختُرق حساب أحد أفراد العائلة',2,'social','acc',2,'حساب قريب لك تحت سيطرة غيره.','اهل ابوي امي اخوي'],
+['child','o','🧸','طفل يتعرض لمضايقة أو تواصل مشبوه',3,'child','black',9,'شخص يضايق طفلاً أو يطلب منه صوراً أو سرية.','اطفال ابني بنتي تنمر تحرش لعبة'],
+['idk','o','❓','لا أعرف ما حدث وأشك بهجوم',1,'mal','dev',4,'لاحظت شيئاً غير طبيعي ولا تعرف سببه.','غير متأكد مشكلة']
+].map(a=>Object.fromEntries('id cat ic t sev base dont sc what kw'.split(' ').map((k,i)=>[k,a[i]])));
+const DONT={
+ acc:'لا تشارك رمز التحقق|لا تدفع لمن يعرض استرجاع الحساب|لا تعد استخدام كلمة المرور القديمة',
+ money:'لا تحوّل مالاً إضافياً «لاسترداد» المبلغ|لا تشارك OTP مع أي متصل|لا تحذف الرسائل أو الإيصالات',
+ dev:'لا تفتح الملف أو الفلاشة مجدداً|لا تُدخل كلمات مرور على الجهاز المشتبه|لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة',
+ black:'لا تدفع|لا ترسل صوراً أو بيانات|لا تحذف المحادثة|لا تنشر اتهامات علنية'};
+const CATS={a:'🔐 الحسابات والهوية',p:'🎣 التصيد والهندسة الاجتماعية',d:'💻 الأجهزة والبرمجيات',f:'💳 الأمان المالي',o:'👨‍👩‍👧 العائلة وحالات أخرى'};
+const SEV=[['منخفضة','#00c97a'],['متوسطة','#e09a00'],['عالية','#ff6b35'],['حرجة','#ff3860']];
+const Q=[['💳 مالي أو بطاقتي',[['حوّلت مالاً بنفسي','sent'],['ظهرت عملية لا أعرفها','txn'],['أعطيت بيانات البطاقة','card'],['شاركت رمز تحقق','otp']]],
+['🔐 حساب',[['واتساب','wa'],['البريد','mail'],['حساب آخر لا أستطيع دخوله','hack'],['تنبيه دخول وما زلت أستطيع الدخول','access']]],
+['💻 جهاز',[['الهاتف مفقود أو مسروق','phone'],['فتحت أو حمّلت ملفاً','file'],['وصلت فلاشة','usb'],['يتصرف بغرابة','virus']]],
+['✉️ رسالة أو رابط',[['لم أتفاعل معها','sus'],['ضغطت الرابط فقط','link'],['أدخلت كلمة المرور','site']]],
+['🆘 شخص يهدد أو يضايق',[['يهددني','black'],['يتواصل مع طفل','child'],['ينتحل شخصيتي','fake']]],
+['❓ لا أعرف',[['أرشدني','idk']]]];
+const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const emCard=x=>`<button class="em-card" data-id="${x.id}" style="--c:${SEV[x.sev][1]}"><i>${x.ic}</i><span>${x.t}<small>${SEV[x.sev][0]}</small></span></button>`;
+const box=(h,b,c='')=>`<div class="rv-box ${c}"><h3>${h}</h3>${b}</div>`;
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+function list(q){
+  const w=norm(q).split(/\s+/).filter(Boolean);
+  const m=I.filter(x=>{const h=norm(x.t+' '+x.what+' '+x.kw); return w.every(t=>h.includes(t));});
+  return Object.entries(CATS).map(([k,n])=>{const a=m.filter(x=>x.cat===k); return a.length?`<h2 class="sec-title">${n}</h2><div class="em-grid">${a.map(emCard).join('')}</div>`:'';}).join('')||'<p class="rv-box">لا توجد نتيجة. جرّب كلمة أخرى أو استخدم «ماذا أفعل؟».</p>';
 }
-window.openRecover=n=>{ clearTimers(); stopHack(); closeOverlay(); closeWelcome(); closeVideo(); from=n||null; draw(n?MAP[n][0]:'wa'); showView('recover'); };
-window.PG_RV={G,L};
-window.clearRecover=()=>{ done={}; keep(); };
+const root=document.getElementById('view-recover');
+let st={}; try{ st=JSON.parse(localStorage.getItem('pg_flow'))||{}; }catch(e){}
+const keep=()=>{ try{ localStorage.setItem('pg_flow',JSON.stringify(st)); }catch(e){} };
+let cur_id=null, from=null;            /* from = رقم السيناريو عند فتح الدليل منه */
+const note='<p class="rv-box">ℹ️ PhishGuard يقدّم إرشاداً توعوياً ولا يغني عن الدعم الفني الرسمي أو البنك أو جهات الطوارئ. لا نطلب كلمات مرور أو رموزاً أو بيانات بنكية.</p>';
+const links=a=>a.map(k=>`<a class="rv-link" href="${L[k][1]}" target="_blank" rel="noopener noreferrer">↗ ${L[k][0]}<small>${new URL(L[k][1]).hostname}</small></a>`).join('');
+/* قسم الإبلاغ: يظهر مرة واحدة فقط أعلى صفحة المركز */
+const report=()=>`<section class="em-report" id="emReport"><h2>🛡️ الإبلاغ عن الجرائم المعلوماتية</h2>
+  <p>تطبيق <b>«كلنا أمن»</b> هو تطبيق الأمن العام الرسمي لتقديم البلاغات الأمنية ومتابعتها. أنواع البلاغات المتاحة داخل التطبيق قد تتغيّر، فتحقق من قائمة الفئات داخله واختر الأقرب لحالتك.</p>
+  <p><small>أمثلة على حالات قد تستدعي الإبلاغ (وهي ليست قائمة مؤكَّدة بفئات التطبيق):</small></p>
+  <div class="rv-tags"><span>الابتزاز والتهديد الإلكتروني</span><span>الحسابات المخترقة أو المسروقة</span><span>انتحال الهوية</span><span>التشهير والإساءة عبر الإنترنت</span><span>الاحتيال المالي الإلكتروني</span></div>
+  <div class="rv-links">${links(['kol','kola','cyb'])}</div>
+  <p><small>إن لم تجد فئة تطابق حالتك تماماً داخل التطبيق فاختر الأقرب إليها، أو جرّب الخدمة الحكومية المرتبطة أعلاه، أو اتصل بالجهة الأمنية المختصة.</small></p>
+  <p>🚨 <b>911 للحالات العاجلة فقط:</b> عند وجود تهديد أو خطر مباشر على سلامتك في منطقة المدينة المنورة (ومنها ينبع). ليس القناة المعتادة للإبلاغ عن الحوادث السيبرانية.</p>
+  <p><small>الإبلاغ عن الجريمة لا يعني استعادة الحساب تلقائياً؛ لاستعادته اختر الدليل المناسب أدناه.</small></p></section>`;
+function home(){
+  cur_id=null; from=null;
+  root.innerHTML=`${report()}<div class="em-hero"><h1>🚨 مركز الطوارئ السيبراني</h1><p>هل تعرضت لمشكلة أمنية؟ لا تقلق، اختر ما حدث لك وسنرشدك خطوة بخطوة للتعامل مع الموقف.</p>
+  <button class="btn btn-red" data-q="-1">🧭 ماذا أفعل؟ لست متأكداً</button></div><div id="emQ"></div>
+  <input class="em-search" id="emS" type="search" placeholder="ابحث: واتساب، ابتزاز، بطاقة، فيروس…" aria-label="ابحث في أدلة الطوارئ"><div id="emL">${list('')}</div>${note}`;
+  root.querySelector('#emS').oninput=e=>root.querySelector('#emL').innerHTML=list(e.target.value);
+}
+function ask(i){
+  const opts=i<0?Q.map((q,n)=>`<button class="btn btn-ghost" data-q="${n}">${q[0]}</button>`):Q[i][1].map(o=>`<button class="btn btn-ghost" data-id="${o[1]}">${o[0]}</button>`);
+  root.querySelector('#emQ').innerHTML=box(i<0?'ما الذي تأثر؟':'أي وصف أقرب لحالتك؟',`<div class="rv-tags">${opts.join('')}</div>`);
+}
+/* خطوات المسار الحالية: الأساسية + ما أضافه اختيار المستخدم. المفتاح k ثابت لكل موضع */
+function path(id){
+  const c=st[id].c, out=[];
+  const walk=(arr,p)=>arr.forEach((step,n)=>{ const k=p+n; out.push({...step,k}); if(step.o&&c[k]!==undefined) walk(step.o[c[k]][1],k+'.'+c[k]+'.'); });
+  walk(F[id],''); return out;
+}
+const state=id=>st[id]||(st[id]={i:0,c:{},done:false});
+function draw(focus){
+  const id=cur_id, x=I.find(v=>v.id===id), s=state(id), p=path(id);
+  s.i=Math.min(Math.max(s.i,0),p.length-1);
+  const step=p[s.i], open=p.findIndex(v=>v.o&&s.c[v.k]===undefined);  /* أول سؤال بلا إجابة */
+  const reach=open<0?p.length-1:open;
+  const pct=s.done?100:Math.round(s.i/p.length*100);
+  const chips=from?`<div class="rv-chips">${MAP[from].map(k=>`<button data-id="${k}" aria-pressed="${k===id}">${I.find(v=>v.id===k).t}</button>`).join('')}</div>`:'';
+  const head=`<button class="btn btn-ghost" data-back>→ ${from?'العودة إلى نتيجة السيناريو':'مركز الطوارئ'}</button>${chips}
+  <div class="fl-head"><h1>${x.ic} ${x.t}</h1><p>${x.what}</p><span class="fl-sev" style="--c:${SEV[x.sev][1]}">الخطورة: ${SEV[x.sev][0]}</span></div>
+  <div class="fl-bar" role="progressbar" aria-label="التقدم في الدليل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+  <ol class="fl-dots">${p.map((v,n)=>{const c=s.done||n<s.i?'done':n===s.i?'cur':''; return `<li><button data-go="${n}" class="${c}" ${n>reach?'disabled':''} ${c==='cur'?'aria-current="step"':''} aria-label="الخطوة ${n+1}: ${v.t}">${c==='done'?'✓':n+1}</button></li>`;}).join('')}</ol>`;
+  let body;
+  if(s.done){
+    const g=G[x.base];
+    body=`<div class="fl-done"><div class="big">✅</div><h2 tabindex="-1">أكملت خطوات الدليل</h2>
+    <p>مررت على ${p.length} خطوات. إكمال الدليل لا يعني أن الحادثة انتهت أو أن الحساب أو المال استُعيد؛ استمر في المتابعة.</p>
+    <button class="btn btn-neon" data-restart>↻ إعادة الدليل من البداية</button> <button class="btn btn-ghost" data-prev>→ مراجعة الخطوات</button></div>
+    ${box('🗂️ احفظ الأدلة',`<p>${g.ev}${x.base==='mail'?' وترويسة الرسالة (Headers).':''}</p>`)}
+    ${box('🛡️ بعد التعافي',`<p>${g.p}</p><p>${g.n}</p>`)}
+    ${box('⛔ لا تفعل',`<ul>${DONT[x.dont].split('|').map(t=>`<li>${t}</li>`).join('')}</ul>`)}
+    <button class="btn btn-ghost" data-home>📣 قنوات الإبلاغ في مركز الطوارئ</button> <button class="btn btn-neon" data-sc="${x.sc}">🎓 افهم الهجوم: جرّب السيناريو التوعوي</button>`;
+  }else{
+    const last=s.i===p.length-1, wait=step.o&&s.c[step.k]===undefined;
+    body=`<article class="fl-step ${step.u?'u':''}"><div class="fl-kicker">الخطوة ${s.i+1} من ${p.length}${step.u?' · <b>⚠️ عاجل</b>':''}</div>
+    <h2 tabindex="-1">${step.t}</h2><ul class="fl-how">${step.how.map(t=>`<li>${t}</li>`).join('')}</ul>
+    ${step.why?`<div class="fl-why">💡 <b>لماذا؟</b> ${step.why}</div>`:''}${step.w?`<div class="fl-warn">⚠️ ${step.w}</div>`:''}
+    ${step.l?links(step.l):''}${step.rep?'<p><button class="btn btn-ghost" data-home>📣 قنوات الإبلاغ في مركز الطوارئ</button></p>':''}
+    ${step.o?`<div class="fl-q" role="group" aria-label="${step.q}"><b>❓ ${step.q}</b>${step.o.map((o,n)=>`<button data-opt="${n}" aria-pressed="${s.c[step.k]===n}">${o[0]}</button>`).join('')}</div>`:''}</article>
+    <div class="fl-nav"><button class="btn btn-ghost" data-prev ${s.i?'':'disabled'}>→ السابق</button>
+    <button class="btn btn-neon" data-next ${wait?'disabled':''}>${last?'إنهاء الدليل ✓':'التالي ←'}</button></div>
+    <p class="fl-hint">${wait?'اختر إجابة لتحديد خطواتك التالية.':''}</p>
+    <button class="btn btn-ghost" data-restart>↻ البدء من جديد</button>`;
+  }
+  root.innerHTML=head+body+note; keep();
+  if(focus){ const h=root.querySelector(focus); if(h) h.focus({preventScroll:true}); }
+}
+function guide(id){ cur_id=id; state(id); draw(); window.scrollTo({top:0}); }
+function click(e){
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.id) return guide(d.id);
+  if(d.q!==undefined) return ask(+d.q);
+  if(d.sc) return startScenario(+d.sc);
+  if('home' in d){ home(); return window.scrollTo({top:0}); }
+  if('back' in d){ if(from) showView('scenario'); else { home(); window.scrollTo({top:0}); } return; }
+  if(!cur_id) return;
+  const s=state(cur_id), p=path(cur_id), H='.fl-step h2, .fl-done h2';
+  if(d.opt!==undefined){
+    const k=p[s.i].k;
+    Object.keys(s.c).forEach(key=>{ if(key.startsWith(k+'.')) delete s.c[key]; });
+    s.c[k]=+d.opt; return draw(`[data-opt="${d.opt}"]`);
+  }
+  if('next' in d){ if(s.i===p.length-1) s.done=true; else s.i++; }
+  else if('prev' in d){ if(s.done) s.done=false; else s.i--; }
+  else if(d.go!==undefined){ s.done=false; s.i=+d.go; }
+  else if('restart' in d) st[cur_id]={i:0,c:{},done:false};
+  else return;
+  draw(H);
+  const top=root.querySelector('.fl-bar'); if(top&&top.getBoundingClientRect().top<0) top.scrollIntoView({block:'start'});
+}
+function enter(){ root.onchange=null; root.onclick=click; showView('recover'); }
+window.openRecover=n=>{ clearTimers(); stopHack(); closeOverlay(); closeWelcome(); closeVideo(); from=n||null; guide(n?MAP[n][0]:'wa'); enter(); };
+window.openEmergency=()=>{ clearTimers(); stopHack(); cur=null; closeOverlay(); closeWelcome(); closeVideo(); home(); enter(); };
+window.clearRecover=()=>{ st={}; keep(); };
 /* زر الاسترجاع في نافذة الاختراق وفي نهاية محاكاة الملف: يجهّز بطاقة النتيجة أولاً ليعمل زر العودة */
 window.recoverFrom=(n,p)=>{ toCard(n,'fail',p); showView('scenario'); openRecover(n); };
 const recBtn=(n,p)=>`<button class="btn btn-neon" style="display:block;margin:12px auto 0" onclick="recoverFrom(${n},${p||0})">🚑 كيف أسترجع حسابي وأحمي نفسي؟</button>`;
@@ -5190,117 +5531,6 @@ finishHack=function(){ hackEnd(); if(hackCtx) document.getElementById('hEnd').in
 const card=toCard;
 toCard=function(n,kind,amount){ card(n,kind,amount);
   if(kind==='fail') document.querySelector('#scenarioRoot .acard .hd').insertAdjacentHTML('afterend',`<button class="btn btn-red rv-go" style="margin-top:14px" onclick="openRecover(${n})">🚑 وقعت فيها فعلاً؟ افتح دليل التعافي</button>`); };
-})();
-</script>
-<style>
-.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
-.em-card{display:flex;gap:10px;align-items:center;text-align:start;background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;padding:13px;font-size:15px;transition:transform .2s,border-color .2s}
-.em-card:hover{transform:translateY(-2px);border-color:var(--c)}
-.em-card i{font-style:normal;font-size:24px}.em-card small{display:block;color:var(--c);font-weight:700}
-.em-search{width:100%;padding:12px 14px;margin:12px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
-.em-hero{border:1px solid var(--red);border-radius:16px;padding:18px;background:linear-gradient(135deg,rgba(255,56,96,.12),transparent)}
-</style>
-<script>
-(function(){
-const {G,L}=window.PG_RV;
-Object.assign(L,{
- kol:['تطبيق «كلنا أمن» (الأمن العام)','https://apps.apple.com/us/app/-/id1085635249'],
- ios:['Apple: إذا سُرق iPhone','https://support.apple.com/120837'],
- and:['Android: فقدان الهاتف أو سرقته','https://android.com/intl/en_uk/articles/what-to-do-if-your-phone-is-lost-or-stolen/']});
-G.phone={s:['بلّغ مشغّل الاتصالات لإيقاف الشريحة واستخراج بديلة.','غيّر كلمة مرور البريد وحسابك السحابي.','أبلغ البنك لإيقاف المحافظ وتطبيقه على الهاتف.','قدّم بلاغاً بالسرقة.'],ev:'الرقم التسلسلي وIMEI ووقت ومكان الفقد.',p:'فعّل خدمة تحديد موقع الجهاز وقفل الشاشة.',n:'استرجاع الهاتف أو بياناته غير مضمون؛ المسح لا يمكن التراجع عنه.',l:['ios','and','kol']};
-G.wifi={s:['غيّر من اتصال موثوق أي كلمة مرور أدخلتها أثناء الاتصال.','راجع جلسات حساباتك.','حدّث النظام والمتصفح.','احذف أي شهادة أو ملف تعريف طلبت الشبكة تثبيته.'],ev:'اسم الشبكة ومكانها ووقت الاتصال.',p:'تجنّب العمليات البنكية على الشبكات العامة واستخدم بيانات الجوال.',n:'الاتصال وحده لا يعني بالضرورة أنك اختُرقت.',l:['nca']};
-G.black={s:['أخبر شخصاً تثق به.','راجع خصوصية حساباتك وأمّنها.','تابع بلاغك ولا تتفاوض.'],ev:'كامل المحادثة، اسم الحساب ورابطه، أرقام الاتصال، وأي طلب دفع.',p:'لا ترسل صوراً أو بيانات حساسة لمن لا تثق به.',n:'أنت الضحية. الإبلاغ المبكر أفضل من محاولة إرضاء المبتز.',l:['kol','pol']};
-const DONT={
- acc:'لا تشارك رمز التحقق|لا تدفع لمن يعرض استرجاع الحساب|لا تعد استخدام كلمة المرور القديمة',
- money:'لا تحوّل مالاً إضافياً «لاسترداد» المبلغ|لا تشارك OTP مع أي متصل|لا تحذف الرسائل أو الإيصالات',
- dev:'لا تفتح الملف أو الفلاشة مجدداً|لا تُدخل كلمات مرور على الجهاز المشتبه|لا تتصل بأرقام «دعم» تظهر في نوافذ منبثقة',
- black:'لا تدفع|لا ترسل صوراً أو بيانات|لا تحذف المحادثة|لا تنشر اتهامات علنية'};
-const CATS={a:'🔐 الحسابات والهوية',p:'🎣 التصيد والهندسة الاجتماعية',d:'💻 الأجهزة والبرمجيات',f:'💳 الأمان المالي',o:'👨‍👩‍👧 العائلة وحالات أخرى'};
-const SEV=[['منخفضة','#00c97a'],['متوسطة','#e09a00'],['عالية','#ff6b35'],['حرجة','#ff3860']];
-/* id, قسم, أيقونة, عنوان, خطورة, دليل أساسي, DONT, سيناريو توعوي, ما حدث, أول 5 دقائق, كلمات بحث */
-const I=[
-['hack','a','🔓','تم اختراق حسابي',2,'social','acc',2,'فقدت السيطرة على أحد حساباتك أو تغيّرت بياناته.','ابدأ الاسترداد من الموقع الرسمي للخدمة|أمّن البريد المرتبط به أولاً|أنهِ الجلسات غير المعروفة|حذّر من يتابعك','مخترق تهكير انستقرام سناب'],
-['wa','a','💬','سُرق حساب واتساب',2,'wa','acc',1,'سجّل شخص آخر رقمك في واتساب على جهازه.','أعد تسجيل رقمك وأدخل رمز SMS|إن طُلب PIN لا تعرفه فانتظر 7 أيام|حذّر جهات اتصالك بوسيلة أخرى','واتس وتساب انسرق'],
-['mail','a','📧','اختُرق بريدي الإلكتروني',3,'mail','acc',2,'وصل غيرك إلى بريدك، وهو مفتاح استعادة بقية حساباتك.','غيّر كلمة المرور أو ابدأ الاسترداد|أخرج الأجهزة غير المعروفة|احذف قواعد التوجيه المشبوهة|راجع هاتف وبريد الاسترداد','ايميل جيميل اوتلوك'],
-['fake','a','🎭','شخص ينتحل شخصيتي',1,'osint','black',8,'حساب يستخدم اسمك أو صورك.','وثّق الحساب ورابطه|أبلغ المنصة عن انتحال الشخصية|نبّه معارفك ألا يحوّلوا مالاً أو يرسلوا رموزاً|قدّم بلاغاً إن وقع ضرر أو احتيال','انتحال حساب مزيف وهمي'],
-['leak','a','📂','تسرّبت معلوماتي الشخصية',1,'osint','acc',8,'بياناتك متاحة لمن لا ينبغي له.','حدّد ما الذي تسرّب|إن شمل كلمة مرور فغيّرها فوراً|إن شمل بيانات بنكية فاتصل بالبنك|توقّع رسائل احتيال تذكر بياناتك','تسريب بيانات هوية'],
-['pwd','a','🔑','انكشفت كلمة مروري',2,'pass','acc',6,'كلمة مرورك معروفة لغيرك.','غيّرها من الموقع الرسمي|غيّرها في كل موقع تكررت فيه|فعّل المصادقة الثنائية|أنهِ الجلسات','باسورد الرقم السري تسريب'],
-['access','a','👤','دخول غير مصرح إلى حسابي',2,'pass','acc',6,'ظهر تنبيه دخول أو نشاط لم تقم به.','افتح الحساب من التطبيق الرسمي لا من رابط التنبيه|أخرج الأجهزة غير المعروفة|غيّر كلمة المرور|فعّل المصادقة الثنائية','تسجيل دخول جهاز غريب'],
-['link','p','🔗','ضغطت رابط تصيّد',1,'mal','dev',1,'فتحت رابطاً مشبوهاً. الخطر يعتمد على ما فعلته بعده.','أغلق الصفحة|لا تُدخل أي بيانات|إن أدخلت كلمة مرور أو بطاقة فانتقل لدليلها فوراً|إن نزل ملف فلا تفتحه','رابط رسالة فتحت'],
-['otp','p','🔢','شاركت رمز OTP أو التحقق',3,'bank','money',3,'قد يُتم المحتال دخولاً أو عملية باسمك خلال دقائق.','إن كان رمزاً بنكياً فاتصل بالبنك الآن|إن كان رمز واتساب فأعد تسجيل رقمك|إن كان لحساب آخر فغيّر كلمة المرور وأنهِ الجلسات','رمز تفعيل كود'],
-['site','p','🌐','أدخلت كلمة مروري في موقع مزيف',3,'pass','acc',2,'وصلت كلمة المرور إلى المهاجم.','افتح الموقع الحقيقي بكتابة عنوانه|غيّر كلمة المرور حالاً|غيّرها حيث تكررت|أنهِ الجلسات وفعّل المصادقة الثنائية','صفحة مزورة تسجيل دخول'],
-['sus','p','✉️','وصلتني رسالة مشبوهة',0,'bank','money',2,'استلمت رسالة ولم تتفاعل معها بعد.','لا تضغط ولا ترد|تحقق من الجهة عبر قناتها الرسمية|أرسل رسائل الاحتيال النصية إلى 330330|احظر المرسل','ايميل sms مشبوه'],
-['black','p','⛓️','أتعرض للابتزاز أو التهديد',3,'black','black',9,'شخص يهددك بنشر معلومات أو صور أو بإيذائك.','إن كان الخطر على سلامتك فاتصل بالطوارئ 911|لا تدفع ولا ترسل شيئاً|احفظ الأدلة قبل الحظر|أبلغ عبر «كلنا أمن» أو مركز الشرطة','ابتزاز تهديد صور فضيحة'],
-['file','d','📥','حمّلت ملفاً مشبوهاً',2,'mal','dev',4,'ملف من مصدر غير موثوق على جهازك.','لا تفتحه|إن فتحته فافصل الإنترنت|افحص الجهاز|إن لم تفتحه فاحذفه','برنامج تنزيل ملف'],
-['phone','d','📱','سُرق هاتفي',3,'phone','acc',6,'هاتفك بما فيه من حسابات في يد غيرك.','ضعه في وضع الفقدان من جهاز آخر|أوقف الشريحة|أبلغ البنك|لا تذهب لاستعادته بنفسك','جوال ضاع سرقة'],
-['usb','d','🔌','وصلت فلاشة مجهولة',2,'usb','dev',5,'جهاز تخزين غير معروف وُصل بجهازك.','أزل الفلاشة|افصل الشبكة|لا تفتح أي ملف منها|في العمل أبلغ IT','usb ذاكرة'],
-['virus','d','🦠','أشك ببرمجية خبيثة في جهازي',2,'mal','dev',4,'سلوك غريب: نوافذ أو برامج لا تعرفها أو تنبيهات.','افصل الإنترنت|توقف عن إدخال كلمات المرور|شغّل فحصاً كاملاً','فيروس بطء اختراق الجهاز'],
-['wifi','d','📶','اتصلت بشبكة Wi-Fi مشبوهة',1,'wifi','dev',1,'اتصلت بشبكة قد يراقبها غيرك.','افصل الاتصال واحذف الشبكة|استخدم بيانات الجوال|غيّر أي كلمة مرور أدخلتها','واي فاي شبكة عامة'],
-['sent','f','💸','حوّلت مالاً لمحتال',3,'bank','money',3,'أرسلت مبلغاً إلى جهة احتيالية.','اتصل بالبنك فوراً واطلب إيقاف أو تتبّع الحوالة|أوقف أي تحويل آخر|احصل على رقم مرجعي|قدّم بلاغاً للأمن العام','تحويل نصب احتيال فلوس'],
-['card','f','💳','سُرقت بيانات بطاقتي',3,'bank','money',3,'بيانات بطاقتك لدى غيرك.','أوقف البطاقة من تطبيق البنك|اتصل بالبنك|راجع العمليات الأخيرة|اطلب بطاقة جديدة','مدى فيزا بطاقة'],
-['txn','f','🧾','عملية بنكية لا أعرفها',3,'bank','money',3,'ظهرت عملية لم تنفّذها.','اتصل بالبنك فوراً|أوقف البطاقة أو الخدمة|اعترض على العملية واطلب رقماً مرجعياً','خصم سحب حسابي'],
-['family','o','👪','اختُرق حساب أحد أفراد العائلة',2,'social','acc',2,'حساب قريب لك تحت سيطرة غيره.','تواصل معه هاتفياً لا عبر الحساب المخترق|لا تنفّذ طلبات مال من الحساب|ساعده على الاسترداد من جهازه دون أخذ رموزه|نبّه بقية العائلة','اهل ابوي امي اخوي'],
-['child','o','🧸','طفل يتعرض لمضايقة أو تواصل مشبوه',3,'child','black',9,'شخص يضايق طفلاً أو يطلب منه صوراً أو سرية.','إن كان في خطر مباشر فاتصلوا 911|طمئنوه دون لوم|وثّقوا ثم احظروا|أبلغوا الأمن العام أو 1919','اطفال ابني بنتي تنمر تحرش لعبة'],
-['idk','o','❓','لا أعرف ما حدث وأشك بهجوم',1,'mal','dev',4,'لاحظت شيئاً غير طبيعي ولا تعرف سببه.','دوّن ما لاحظته ووقته|لا تحذف شيئاً|إن كان المال متأثراً فاتصل بالبنك|إن كان الجهاز يتصرف بغرابة فافصله عن الإنترنت','غير متأكد مشكلة']
-].map(a=>Object.fromEntries('id cat ic t sev base dont sc what first kw'.split(' ').map((k,i)=>[k,a[i]])));
-const Q=[['💳 مالي أو بطاقتي',[['حوّلت مالاً بنفسي','sent'],['ظهرت عملية لا أعرفها','txn'],['أعطيت بيانات البطاقة','card'],['شاركت رمز تحقق','otp']]],
-['🔐 حساب',[['واتساب','wa'],['البريد','mail'],['حساب آخر لا أستطيع دخوله','hack'],['تنبيه دخول وما زلت أستطيع الدخول','access']]],
-['💻 جهاز',[['الهاتف مفقود أو مسروق','phone'],['فتحت أو حمّلت ملفاً','file'],['وصلت فلاشة','usb'],['يتصرف بغرابة','virus']]],
-['✉️ رسالة أو رابط',[['لم أتفاعل معها','sus'],['ضغطت الرابط فقط','link'],['أدخلت كلمة المرور','site']]],
-['🆘 شخص يهدد أو يضايق',[['يهددني','black'],['يتواصل مع طفل','child'],['ينتحل شخصيتي','fake']]],
-['❓ لا أعرف',[['أرشدني','idk']]]];
-const root=document.getElementById('view-recover');
-let st={}; try{ st=JSON.parse(localStorage.getItem('pg_em'))||{}; }catch(e){}
-const keep=()=>{ try{ localStorage.setItem('pg_em',JSON.stringify(st)); }catch(e){} };
-const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-const card=x=>`<button class="em-card" data-id="${x.id}" style="--c:${SEV[x.sev][1]}"><i>${x.ic}</i><span>${x.t}<small>${SEV[x.sev][0]}</small></span></button>`;
-const box=(h,b,c='')=>`<div class="rv-box ${c}"><h3>${h}</h3>${b}</div>`;
-const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const note='<p class="rv-box">ℹ️ PhishGuard يقدّم إرشاداً توعوياً ولا يغني عن الدعم الفني الرسمي أو البنك أو جهات الطوارئ. لا نطلب كلمات مرور أو رموزاً أو بيانات بنكية.</p>';
-function list(q){
-  const w=norm(q).split(/\s+/).filter(Boolean);
-  const m=I.filter(x=>{const h=norm(x.t+' '+x.what+' '+x.kw); return w.every(t=>h.includes(t));});
-  return Object.entries(CATS).map(([k,n])=>{const a=m.filter(x=>x.cat===k); return a.length?`<h2 class="sec-title">${n}</h2><div class="em-grid">${a.map(card).join('')}</div>`:'';}).join('')||'<p class="rv-box">لا توجد نتيجة. جرّب كلمة أخرى أو استخدم «ماذا أفعل؟».</p>';
-}
-function home(){
-  root.innerHTML=`<div class="em-hero"><h1>🚨 مركز الطوارئ السيبراني</h1><p>هل تعرضت لمشكلة أمنية؟ لا تقلق، اختر ما حدث لك وسنرشدك خطوة بخطوة للتعامل مع الموقف.</p>
-  <button class="btn btn-red" data-q="-1">🧭 ماذا أفعل؟ لست متأكداً</button></div><div id="emQ"></div>
-  <input class="em-search" id="emS" type="search" placeholder="ابحث: واتساب، ابتزاز، بطاقة، فيروس…" aria-label="ابحث في أدلة الطوارئ"><div id="emL">${list('')}</div>${note}`;
-  root.querySelector('#emS').oninput=e=>root.querySelector('#emL').innerHTML=list(e.target.value);
-}
-function ask(i){
-  const opts=i<0?Q.map((q,n)=>`<button class="btn btn-ghost" data-q="${n}">${q[0]}</button>`):Q[i][1].map(o=>`<button class="btn btn-ghost" data-id="${o[1]}">${o[0]}</button>`);
-  root.querySelector('#emQ').innerHTML=box(i<0?'ما الذي تأثر؟':'أي وصف أقرب لحالتك؟',`<div class="rv-tags">${opts.join('')}</div>`);
-}
-function guide(id){
-  const x=I.find(v=>v.id===id), g=G[x.base], s=st[id]||(st[id]={s:[],r:[]});
-  const first=x.first.split('|'), rest=g.s.filter(v=>v[0]!=='!'), n=first.length+rest.length;
-  const count=()=>`${s.s.filter(Boolean).length} من ${n}`;
-  const step=(t,i,u)=>`<label class="rv-step ${u?'u':''}"><i>${i+1}</i><span>${t}</span><input type="checkbox" data-s="${i}" ${s.s[i]?'checked':''}></label>`;
-  const links=[...new Set([...g.l,...(x.cat==='f'?['sama']:[]),...(['fake','black','sent','phone','hack'].includes(id)?['kol']:[])])];
-  const rel=I.filter(v=>v.id!==id&&(v.base===x.base||v.cat===x.cat)).sort((a,b)=>(b.base===x.base)-(a.base===x.base)).slice(0,3);
-  root.innerHTML=`<button class="btn btn-ghost" data-home>→ مركز الطوارئ</button><h1>${x.ic} ${x.t}</h1>
-  ${box(`مستوى الخطورة: <span style="color:${SEV[x.sev][1]}">${SEV[x.sev][0]}</span>`,`<p>${x.what}</p>`)}
-  ${box('⏱️ أول 5 دقائق',first.map((t,i)=>step(t,i,1)).join(''),'rv-warn')}
-  ${box('🧩 خطوات التعافي',rest.map((t,i)=>step(t,i+first.length)).join(''))}
-  <p>التقدم: <b id="emN">${count()}</b></p>
-  ${box('🔗 المساعدة الرسمية',links.map(k=>`<a class="rv-link" href="${L[k][1]}" target="_blank" rel="noopener noreferrer">↗ ${L[k][0]}<small>${new URL(L[k][1]).hostname}</small></a>`).join(''))}
-  ${box('⛔ لا تفعل',ul(DONT[x.dont].split('|')))}${box('🗂️ احفظ الأدلة',`<p>${g.ev}${x.base==='mail'?' وترويسة الرسالة (Headers).':''}</p>`)}
-  ${box('🛡️ بعد التعافي',`<p>${g.p}</p><p>${g.n}</p>`)}
-  ${box('📋 حالة التعافي',['أمّنت الحساب أو الجهاز','استعدت الوصول','تواصلت مع البنك أو الجهة المختصة','أكملت الفحوصات الأمنية'].map((t,i)=>`<label class="rv-step"><b>${t}</b><input type="checkbox" data-r="${i}" ${s.r[i]?'checked':''}></label>`).join('')+'<p><small>هذه علامات تضعها بنفسك (ما ينطبق منها). إكمالها لا يعني أن الحادثة انتهت.</small></p><button class="btn btn-ghost" data-clear>مسح تقدّم هذا الدليل</button>')}
-  ${box('🔁 حالات مشابهة',`<div class="em-grid">${rel.map(card).join('')}</div>`)}
-  <button class="btn btn-neon" data-sc="${x.sc}">🎓 افهم الهجوم: جرّب السيناريو التوعوي</button>${note}`;
-  root.onchange=e=>{const d=e.target.dataset; if(d.s!==undefined){s.s[d.s]=e.target.checked; root.querySelector('#emN').textContent=count();} else if(d.r!==undefined) s.r[d.r]=e.target.checked; else return; keep();};
-  root.dataset.g=id;
-  window.scrollTo({top:0});
-}
-window.openEmergency=()=>{ clearTimers(); stopHack(); cur=null; closeOverlay(); closeWelcome(); closeVideo(); root.onchange=null; home(); root.onclick=click; showView('recover'); };
-function click(e){
-  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
-  if(d.id) guide(d.id); else if(d.q!==undefined) ask(+d.q); else if('home' in d){ root.onchange=null; home(); }
-  else if('clear' in d){ delete st[root.dataset.g]; keep(); guide(root.dataset.g); } else if(d.sc) startScenario(+d.sc);
-}
-/* دليل السيناريو الفاشل يستبدل معالج النقر، وأي فتح للمركز يعيده */
 })();
 </script>
 </body>
