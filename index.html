@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="PhishGuard">
+<meta name="author" content="خالد حميد الجهني، مؤيد يوسف الجهني، وسام خالد الجهني">
+<meta name="copyright" content="© 2026 PhishGuard — جميع حقوق الملكية الفكرية محفوظة لفريق المشروع.">
 <title>PhishGuard | منصة التوعية الأمنية — v5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1176,6 +1179,45 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 @media(max-width:560px){.topbar .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;min-width:0;scrollbar-width:none;justify-content:flex-start}.topbar .tab{flex:none}}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- Footer: حول المشروع + حقوق الملكية الفكرية ---------- */
+.site-foot{max-width:1180px;margin:0 auto;padding:0 20px 36px}
+.sf-card{border-radius:18px;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:start}
+.sf-brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:18px;margin-bottom:12px}
+.sf-brand .sf-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(0,255,156,.1);border:1px solid var(--neon);color:var(--neon);font-family:var(--mono);font-size:13px}
+.sf-brand em{color:var(--neon);font-style:normal}
+.sf-h{font-size:12px;letter-spacing:.5px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.sf-meta{display:grid;gap:8px;font-size:13.5px;line-height:1.7}
+.sf-meta dt{color:var(--muted);font-size:12px}
+.sf-meta dd{color:var(--text);font-weight:500}
+.sf-rights{font-size:13px;line-height:1.85;color:var(--muted);border-inline-start:1px solid var(--line);padding-inline-start:26px}
+.sf-rights .sf-copy{color:var(--text);font-weight:800;font-size:14px;margin-bottom:2px}
+.sf-rights .sf-team{margin-top:10px;color:var(--text);font-weight:700}
+.sf-rights ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 8px;margin:6px 0 10px}
+.sf-rights li{padding:2px 12px;border-radius:999px;border:1px solid var(--glass-b);background:rgba(255,255,255,.03);color:var(--text);font-size:13px;font-weight:700}
+.sf-rights .sf-note{font-size:12px;line-height:1.8;padding-top:10px;border-top:1px dashed var(--line)}
+:root[data-theme="light"] .sf-brand em,:root[data-theme="light"] .sf-brand .sf-mark{color:#007a50;border-color:#007a50}
+@media(max-width:760px){
+  .site-foot{padding:0 14px 28px}
+  .sf-card{grid-template-columns:1fr;gap:18px;padding:18px 16px}
+  .sf-rights{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:16px}
+}
+</style>
+<style id="pg-gate">
+/* ---------- بوابة التحقق من معلومات الملكية: الواجهة مخفية حتى ينجح التحقق ---------- */
+body:not(.pg-ok) > :not(#pg-lock):not(script):not(style):not(noscript){display:none!important}
+#pg-lock{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:20px;overflow:auto;
+  background:var(--bg,#05070a);color:var(--text,#e6eef2);direction:rtl;text-align:center;line-height:1.8;
+  font-family:var(--font,'Tajawal','Cairo','Segoe UI',Tahoma,Arial,sans-serif)}
+#pg-lock .pgl-card{width:100%;max-width:520px;padding:34px 28px;border-radius:20px;background:var(--panel,#0e1418);
+  border:1px solid var(--red,#ff3860);box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 28px rgba(255,56,96,.18)}
+#pg-lock .pgl-ic{font-size:42px;line-height:1.2}
+#pg-lock h1{font-family:var(--head,'Cairo','Tajawal','Segoe UI',Tahoma,sans-serif);font-size:25px;margin:8px 0 12px;color:var(--red,#ff3860)}
+#pg-lock p{font-size:15.5px;color:var(--muted,#8a9ba7);margin:0 0 8px}
+#pg-lock p.pgl-main{color:var(--text,#e6eef2);font-weight:700}
+#pg-lock .pgl-code{margin-top:18px;font-size:12px;opacity:.75;direction:ltr;unicode-bidi:isolate;font-family:var(--mono,'Courier New',monospace)}
+#pg-nojs{margin:40px auto;max-width:520px;padding:24px;text-align:center;direction:rtl;font-family:var(--font,Tahoma,Arial,sans-serif);color:var(--text,#e6eef2)}
+@media(max-width:560px){#pg-lock .pgl-card{padding:26px 18px}#pg-lock h1{font-size:21px}}
 </style>
 </head>
 <body>
@@ -1404,6 +1446,31 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
   </section>
 </main>
 
+<!-- ===== Footer: حول المشروع + حقوق الملكية الفكرية ===== -->
+<footer class="site-foot" id="siteFooter" role="contentinfo">
+  <div class="sf-card glass">
+    <div class="sf-about">
+      <div class="sf-brand"><span class="sf-mark" aria-hidden="true">&gt;_</span><span class="ltr">Phish<em>Guard</em></span></div>
+      <div class="sf-h">حول المشروع</div>
+      <dl class="sf-meta">
+        <div><dt>اسم المشروع</dt><dd data-pg="project"><span class="ltr">PhishGuard</span></dd></div>
+        <div><dt>نوع المشروع</dt><dd>منصة توعوية تفاعلية في الأمن السيبراني <span class="ltr">(Interactive Cybersecurity Awareness Platform)</span></dd></div>
+      </dl>
+    </div>
+    <div class="sf-rights">
+      <p class="sf-copy" data-pg="copyright"><span class="ltr">© 2026 PhishGuard</span></p>
+      <p data-pg="rights">جميع حقوق الملكية الفكرية محفوظة لفريق المشروع.</p>
+      <p class="sf-team">إعداد وتطوير:</p>
+      <ul data-pg="team">
+        <li>خالد حميد الجهني</li>
+        <li>مؤيد يوسف الجهني</li>
+        <li>وسام خالد الجهني</li>
+      </ul>
+      <p class="sf-note">يُمنع نسخ المشروع أو إعادة استخدام محتواه أو تصميمه أو برمجياته دون الحصول على موافقة أصحاب الحقوق، مع مراعاة الحقوق والتراخيص الخاصة بالمكونات والمكتبات الخارجية.</p>
+    </div>
+  </div>
+</footer>
+
 <!-- Breach overlay -->
 <div class="overlay" id="overlay">
   <canvas id="rain"></canvas>
@@ -1488,7 +1555,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 
 <div class="toast" id="toast"></div>
 
-<script>
+<script type="text/plain" data-pg-app>
 /* =========================================================
    PhishGuard — منصة توعية أمنية تفاعلية (محاكاة تعليمية)
    لا يوجد أي كود ضار؛ كل "الاختراق" مجرد نصوص ورسوم متحركة.
@@ -4894,7 +4961,7 @@ resetHack();
 renderDashboard();
 { const b=$('#sndBtn'); if(b) b.textContent = SFX.on ? '🔊' : '🔇'; }
 </script>
-<script>
+<script type="text/plain" data-pg-app>
 /* =========================================================
    تواصل معنا (Contact): التنقل ثم منطق النموذج
    ========================================================= */
@@ -5158,7 +5225,7 @@ if(location.hash === '#contact' || location.pathname === '/contact'){
 .gt-opt.no{border:2px solid var(--red);background:rgba(255,56,96,.14)}.gt-opt.no::after{content:" ✗ اختيارك"}
 .gt-result{font-weight:800;min-height:1.5em}
 </style>
-<script>
+<script type="text/plain" data-pg-app>
 (function(){
 /* [أيقونة، العنوان، الخلاصة، تطبيق عملي، الموقف، الخطوات، السؤال، [[خيار، تفسير]] (الأول هو الصحيح)، موضع الصحيح، خطأ شائع] */
 const T=[
@@ -5247,7 +5314,7 @@ document.getElementById('view-recover').addEventListener('click',e=>{
 });
 })();
 </script>
-<script>
+<script type="text/plain" data-pg-app>
 (function(){
 const L={
  wa:['مركز مساعدة واتساب: استعادة الحساب','https://faq.whatsapp.com/1131652977717250/'],
@@ -5643,6 +5710,128 @@ finishHack=function(){ hackEnd(); if(hackCtx) document.getElementById('hEnd').in
 const card=toCard;
 toCard=function(n,kind,amount){ card(n,kind,amount);
   if(kind==='fail') document.querySelector('#scenarioRoot .acard .hd').insertAdjacentHTML('afterend',`<button class="btn btn-red rv-go" style="margin-top:14px" onclick="openRecover(${n})">🚑 وقعت فيها فعلاً؟ افتح دليل التعافي</button>`); };
+})();
+</script>
+<noscript><div id="pg-nojs"><h1 style="font-size:22px;margin-bottom:8px">يتطلب PhishGuard تفعيل JavaScript</h1><p>فعّل JavaScript في المتصفح ثم أعد تحميل الصفحة.</p></div></noscript>
+
+<!-- =====================================================================
+     التحقق من سلامة معلومات الملكية (Copyright-integrity gate)
+     يعمل قبل تشغيل أي كود تطبيق. إن نقصت معلومات الملكية أو عُدّلت فلن يبدأ التطبيق.
+     تنبيه: هذا رادع ضد الحذف العرضي والنسخ الناقص فقط، وليس حماية قوية؛
+     فمن يملك المصدر يستطيع تعديل هذا الكود نفسه.
+     ===================================================================== -->
+<script>
+(function(){
+  'use strict';
+  var EXPECTED = {
+    project:   'PhishGuard',
+    copyright: '© 2026 PhishGuard',
+    rights:    'جميع حقوق الملكية الفكرية محفوظة لفريق المشروع.',
+    team:      ['خالد حميد الجهني', 'مؤيد يوسف الجهني', 'وسام خالد الجهني']
+  };
+
+  function norm(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function metaContent(name){
+    var m = document.querySelector('meta[name="' + name + '"]');
+    return m ? norm(m.getAttribute('content')) : null;
+  }
+  function sameList(a, b){
+    if(a.length !== b.length) return false;
+    for(var i = 0; i < a.length; i++) if(a[i] !== b[i]) return false;
+    return true;
+  }
+  function effectivelyVisible(el){
+    var r = el.getBoundingClientRect(), op = 1, n = el;
+    if(!(r.width > 0 && r.height > 0)) return false;
+    while(n && n.nodeType === 1){
+      var cs = getComputedStyle(n);
+      if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+      op *= parseFloat(cs.opacity);
+      n = n.parentElement;
+    }
+    return op >= 0.3;
+  }
+
+  /* الدالة المركزية الوحيدة للتحقق. تُرجع { ok, failed:[رموز الفشل] } */
+  function pgVerifyIntegrity(){
+    var failed = [], x = EXPECTED;
+
+    /* 1) بيانات التعريف داخل <head> */
+    if(metaContent('application-name') !== x.project) failed.push('meta-project');
+    var mc = metaContent('copyright');
+    if(mc === null || mc.indexOf(x.copyright) < 0 || mc.indexOf(x.rights) < 0) failed.push('meta-copyright');
+    var ma = metaContent('author');
+    if(ma === null || !sameList(ma.split('،').map(norm), x.team)) failed.push('meta-team');
+    if(norm(document.title).indexOf(x.project) < 0) failed.push('title');
+
+    /* 2) عنصر التذييل نفسه ومحتواه المتوقع (وليس مجرد وجوده) */
+    var f = document.getElementById('siteFooter');
+    if(!f || f.tagName !== 'FOOTER'){
+      failed.push('footer-missing');
+    } else {
+      var q = function(k){ return f.querySelector('[data-pg="' + k + '"]'); };
+      var proj = q('project'), cp = q('copyright'), rt = q('rights'), tm = q('team');
+      if(!proj || norm(proj.textContent) !== x.project)            failed.push('footer-project');
+      if(!cp   || norm(cp.textContent)   !== x.copyright)          failed.push('footer-copyright');
+      if(!rt   || norm(rt.textContent)   !== x.rights)             failed.push('footer-rights');
+      if(!tm   || !sameList([].slice.call(tm.querySelectorAll('li')).map(function(li){ return norm(li.textContent); }), x.team))
+                                                                   failed.push('footer-team');
+      /* 3) أن يكون التذييل ظاهراً فعلاً (يُرفع حجب الواجهة مؤقتاً للقياس) */
+      if(!failed.length){
+        var b = document.body, had = b.classList.contains('pg-ok');
+        b.classList.add('pg-ok');
+        try{
+          if(![f, proj, cp, rt, tm].every(effectivelyVisible)) failed.push('footer-hidden');
+        }catch(e){ failed.push('footer-visibility'); }
+        if(failed.length && !had) b.classList.remove('pg-ok');
+      }
+    }
+    return { ok: failed.length === 0, failed: failed };
+  }
+
+  function showLock(failed){
+    var keep = { SCRIPT:1, STYLE:1, NOSCRIPT:1 };
+    [].slice.call(document.body.children).forEach(function(n){ if(!keep[n.tagName]) n.remove(); });
+    document.body.classList.remove('pg-ok');
+
+    var el = function(tag, cls, text){
+      var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e;
+    };
+    var lock = el('div'); lock.id = 'pg-lock'; lock.setAttribute('role', 'alert'); lock.setAttribute('dir', 'rtl');
+    var card = el('div', 'pgl-card');
+    card.appendChild(el('div', 'pgl-ic', '🔒'));
+    var h = el('h1'); h.appendChild(document.createTextNode('تعذر تشغيل '));
+    var nm = el('span', null, 'PhishGuard'); nm.setAttribute('dir', 'ltr'); h.appendChild(nm);
+    card.appendChild(h);
+    card.appendChild(el('p', 'pgl-main', 'معلومات حقوق الملكية وبيانات فريق المشروع غير مكتملة أو تم تعديلها.'));
+    card.appendChild(el('p', null, 'هذه النسخة تتطلب وجود معلومات الملكية الأصلية حتى تعمل.'));
+    card.appendChild(el('div', 'pgl-code', 'integrity check failed: ' + failed.join(', ')));
+    lock.appendChild(card);
+    document.body.appendChild(lock);
+  }
+
+  /* تشغيل كتل التطبيق الأربع بنفس ترتيبها الأصلي ودون أي تعديل على نصها */
+  function runApp(){
+    var holders = document.querySelectorAll('script[type="text/plain"][data-pg-app]');
+    for(var i = 0; i < holders.length; i++){
+      var s = document.createElement('script');
+      s.text = holders[i].textContent;
+      holders[i].parentNode.insertBefore(s, holders[i].nextSibling);
+    }
+  }
+
+  var res;
+  try{ res = pgVerifyIntegrity(); }
+  catch(e){ res = { ok: false, failed: ['verifier-error'] }; }
+  window.pgIntegrity = Object.freeze({ ok: res.ok, failed: res.failed.slice() });
+
+  if(res.ok){
+    document.body.classList.add('pg-ok');
+    runApp();
+  } else {
+    try{ console.warn('[PhishGuard] integrity check failed:', res.failed.join(', ')); }catch(e){}
+    showLock(res.failed);
+  }
 })();
 </script>
 </body>
